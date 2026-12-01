@@ -1,0 +1,32 @@
+{
+  "_": "Copy to out/<run>/brief.json and fill. Read before a single Google request is made, so a missing field costs nothing; a wrong one costs a capture against the daily cap. Nothing observed belongs here — this says who is being audited and what to search for. What Google returned is capture output.",
+
+  "run": "acme-v5-20260815",
+  "entity_id": "hex id from the lead record",
+
+  "_query": "SOP Step 2. The query is built as trade + city + state and is never the company name: searching the company name asks whether Google can find a business by its own name, which it always can.",
+  "trade": "roofing contractors",
+  "city": "Orlando",
+  "state": "Florida",
+  "phone": "+1 555-000-0000",
+
+  "_prospect": "name_variants must cover every spelling a matcher could miss. An absence proved against one spelling is not an absence: 'Example & Sons' and 'Example and Sons' are the same business to a customer and different strings to a matcher.",
+  "prospect": {
+    "name": "Acme Roofing Company",
+    "place_id": "ChIJ...",
+    "name_variants": ["Acme Roofing", "Acme Roofing Co"]
+  },
+
+  "_competitor": "Must be verified BEFORE filming: ranked above the target in a signed-out capture, same trade category, same service area, not a directory, and its site 200 on two probes at least 60s apart with healthy controls. Write the result to out/<run>/competitor.json. A competitor that fails comparability halfway through a take wastes the take.",
+  "competitor": {
+    "name": "Rival Roofing",
+    "place_id": "ChIJ...",
+    "website": "https://rivalroofing.example/"
+  },
+
+  "_geo_pin": "Where the browser claims to be standing. Local results are geo-sensitive; a pin in the wrong city is a different search.",
+  "geo_pin": {"lat": 28.5383, "lng": -81.3792, "label": "Orlando, FL"},
+
+  "_pages": "Six pages of ten is the depth 'I went N deep' is worth saying. Fewer reads as a token effort; more spends captures for little.",
+  "pages": 6
+}

@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scores", "findings", "summary"],
+  "properties": {
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sales_arc", "attention_control", "human_delivery", "personalization", "credibility_empathy"],
+      "properties": {
+        "sales_arc": {"type": "integer", "minimum": 0, "maximum": 10},
+        "attention_control": {"type": "integer", "minimum": 0, "maximum": 10},
+        "human_delivery": {"type": "integer", "minimum": 0, "maximum": 10},
+        "personalization": {"type": "integer", "minimum": 0, "maximum": 10},
+        "credibility_empathy": {"type": "integer", "minimum": 0, "maximum": 10}
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["severity", "message", "evidence"],
+        "properties": {
+          "severity": {"type": "string", "enum": ["info", "minor", "major", "critical"]},
+          "message": {"type": "string"},
+          "evidence": {"type": "string"}
+        }
+      }
+    },
+    "summary": {"type": "string"}
+  }
+}

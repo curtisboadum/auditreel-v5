@@ -1,0 +1,125 @@
+# @status: green — narration templates, linted before capture
+# @issues: none
+# @todo: none
+#
+# Written and gated BEFORE the evidence is known (plan section 1). Slots are typed and
+# each one names the evidence kind that may fill it, so a sentence cannot be spoken
+# unless the capture produced the specific fact it depends on. A slot with no evidence
+# drops its whole sentence rather than softening it.
+#
+# Voice: the owner watching his own customer, in second person, from the customer's
+# seat. The pressure comes from what is on screen, not from adjectives. Every line here
+# passes auditreel.narration.linter, and that is checked in the test suite.
+
+version: v5.0.0
+# Must land inside 95-110s at ANY speed the WPM gate allows:
+#   words/165*60 >= 95  ->  words >= 261
+#   words/155*60 <= 110 ->  words <= 284
+target_words: [261, 284]
+cta_url: https://cal.com/flowaudit/audit
+
+slots:
+  query:              {type: string,  evidence_kind: search_result_order}
+  business_name:      {type: string,  evidence_kind: profile_field}
+  results_examined:   {type: int,     evidence_kind: search_result_order}
+  rank_or_absence:    {type: string,  evidence_kind: target_absence|target_rank}
+  competitor_name:    {type: string,  evidence_kind: competitor_profile}
+  competitor_reviews: {type: int,     evidence_kind: competitor_profile}
+  prospect_reviews:   {type: int,     evidence_kind: review_sample}
+  website_state:      {type: enum,    evidence_kind: website_state}
+  recency_note:       {type: string,  evidence_kind: review_sample, optional: true}
+
+beats:
+
+  # `binds` attaches evidence to a beat that makes a claim without interpolating a
+  # slot. The cold open still asserts "I ran this search", and that assertion is
+  # evidenced by the search capture like every other line.
+  - beat: cold_open
+    claim_type: direct_observation
+    order_sensitive: false
+    requires: []
+    binds: [query]
+    text: >-
+      Before I sent this, I opened Google and searched the way somebody looking for
+      you would.
+
+  - beat: first_results
+    claim_type: direct_observation
+    order_sensitive: true
+    requires: [query]
+    text: >-
+      {query}. No company name, nothing clever. Just what a person types when they
+      need this done and don't know who to call yet. This is the list that came back,
+      in this order.
+
+  - beat: rank_reveal
+    claim_type: direct_observation
+    order_sensitive: true
+    requires: [rank_or_absence, results_examined]
+    text: >-
+      So I scrolled. {rank_or_absence} I went {results_examined} deep. I'm not going
+      to tell you why Google ordered them that way. I don't know, and anyone who says
+      they do is selling you something. What I can show you is what was in front of
+      me, and what wasn't.
+
+  - beat: competitor_trust
+    claim_type: direct_observation
+    order_sensitive: false
+    requires: [competitor_name, competitor_reviews]
+    text: >-
+      So I did what your customer does. I opened one near the top.
+      {competitor_name}. Website button, right there. A way to ask for a price.
+      {competitor_reviews} reviews under it. I never had to leave that page to work
+      out who they were.
+
+  - beat: prospect_friction
+    claim_type: direct_observation
+    order_sensitive: false
+    requires: [website_state]
+    text: >-
+      Then I opened yours. {website_state} There's a phone number, and that's the
+      whole path. Anyone who wants to see your work, check you're licensed, or get a
+      price before ringing a stranger has to go and find it themselves. The list they
+      came from is still open behind them.
+
+  - beat: review_compare
+    claim_type: comparison
+    order_sensitive: false
+    requires: [competitor_reviews, prospect_reviews]
+    text: >-
+      Side by side, same city, same trade: {competitor_reviews} against
+      {prospect_reviews}. {recency_note} Wherever else they looked before deciding,
+      that's worth asking yourself too.
+
+  - beat: cta
+    claim_type: cta
+    order_sensitive: false
+    requires: [query]
+    text: >-
+      So run it yourself. {query}. If you're happy with where you land, and with what
+      someone finds when they get there, then genuinely, ignore this. If you're not,
+      book ten minutes and I'll tell you which one of these I'd fix first.
+
+# Fixed phrasings for the website-state enum. SOP Step 14 permits exactly these, and
+# forbids "you don't have a website" unless an independent search proved it.
+website_state_text:
+  NO_WEBSITE_LINKED: >-
+    There's no website linked on your Google profile at all.
+  WEBSITE_FOUND_EXTERNALLY_NOT_LINKED: >-
+    You do have a site, but it isn't linked from the profile people are actually using.
+  LINKED_BUT_BROKEN: >-
+    The website button is there, but it sends people to a page that doesn't load.
+  LINKED_BUT_STALE: >-
+    The site loads, but what's on it hasn't kept up.
+  LINKED_AND_WORKING: >-
+    The website button is there and the site loads.
+  WEBSITE_STATE_UNKNOWN: ""     # nothing is said when nothing was proven
+
+# SOP Step 16: state the sample size, and say it out loud when the finding favours the
+# prospect. A reel that only ever points one direction reads as a pitch, not an audit —
+# this line is the one that buys the rest of them credibility.
+recency_note_text:
+  prospect_newer: >-
+    And to be straight with you, your recent reviews are newer than theirs.
+  competitor_newer: ""
+  inconclusive: ""

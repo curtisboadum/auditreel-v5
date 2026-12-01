@@ -1,0 +1,9 @@
+{
+  "visual_sources": ["https://rainierroofing.example/directory"],
+  "overlay_runtime_bound": false,
+  "caption_y_positions": [74, 826],
+  "audio_retimed": true,
+  "spoken_text": "Example Ridge Roofing in Tampa FL.",
+  "reviewer_findings": [{"severity": "critical", "message": "wrong visible source"}],
+  "later_reviewer_verdict": "pass"
+}

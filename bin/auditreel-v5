@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# @status: green — thin wrapper around auditreel.cli_v5:main
+# @issues: none
+# @todo: none
+#
+#   bin/auditreel-v5 --run-dir out/<run> preflight [--window-title Google]
+#   bin/auditreel-v5 --run-dir out/<run> record
+#   bin/auditreel-v5 --run-dir out/<run> finish
+set -euo pipefail
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+exec uv run --project "$REPO_DIR" python -m auditreel.cli_v5 "$@"

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root {
+    --bg: {{ brand.bg }};
+    --bg2: {{ brand.bg_alt }};
+    --ink: {{ brand.ink }};
+    --dim: {{ brand.ink_dim }};
+    --accent: {{ brand.accent }};
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; }
+  body {
+    background:
+      radial-gradient(1200px 760px at 80% -14%, #1b2632 0%, rgba(27,38,50,0) 62%),
+      var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .frame {
+    height: 100%;
+    padding: 150px 168px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .wordmark {
+    font-weight: 800; font-size: 34px; letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .dot { width: 15px; height: 15px; border-radius: 50%; background: var(--accent); }
+  .badge {
+    font-size: 20px; color: var(--dim);
+    letter-spacing: 0.28em; text-transform: uppercase;
+  }
+  .kicker {
+    color: var(--accent); font-size: 26px; font-weight: 700;
+    letter-spacing: 0.24em; text-transform: uppercase; margin-bottom: 36px;
+  }
+  .headline {
+    font-size: 104px; line-height: 1.02; font-weight: 800;
+    letter-spacing: -0.03em; max-width: 1440px;
+  }
+  .rule {
+    height: 3px; width: 280px; margin-top: 54px;
+    background: linear-gradient(90deg, var(--accent), rgba(55,208,166,0));
+  }
+  .sub { margin-top: 40px; font-size: 40px; color: var(--dim); font-weight: 500; }
+  .prepared { font-size: 30px; color: var(--dim); }
+  .prepared b { color: var(--ink); font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="top">
+      <div class="wordmark"><span class="dot"></span>{{ brand.wordmark }}</div>
+      <div class="badge">Website &amp; Review Audit</div>
+    </div>
+    <div class="mid">
+      <div class="kicker">{{ kicker }}</div>
+      <div class="headline">{{ headline }}</div>
+      <div class="rule"></div>
+      <div class="sub">{{ location }}</div>
+    </div>
+    <div class="prepared">Prepared for <b>{{ business }}</b></div>
+  </div>
+</body>
+</html>

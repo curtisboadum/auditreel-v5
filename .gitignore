@@ -1,0 +1,34 @@
+# Runtime artifacts and local state — never committed.
+out/
+state/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+node_modules/
+.vendor/
+
+# Never commit secrets.
+*.env
+.env
+secrets/
+
+# Generated render fixture — rebuild with:
+#   uv run python tests/fixtures/build_render_fixture.py
+tests/fixtures/render-fixture/
+
+# Remotion build output
+renderer/out/
+
+# Local configuration and private source data.
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.db
+*.mov
+*.mp4
+*.webm
+*.wav
+*.opus

@@ -1,0 +1,647 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flowaudit.local/schema/auditreel.video-manifest/v5",
+  "title": "AuditReel video manifest v5",
+  "description": "The single contract between the Python capture/manifest lane and the Remotion renderer. Both languages validate against THIS file directly (Python: jsonschema, TypeScript: Ajv). renderer/src/lib/manifest.types.ts is generated from it for compile-time types only and must never be hand-edited.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run",
+    "entity_id",
+    "business",
+    "capture",
+    "renderer",
+    "output",
+    "voice",
+    "media",
+    "beats",
+    "cues",
+    "captions",
+    "narration",
+    "evidence_register",
+    "issues",
+    "competitor",
+    "comparison",
+    "cta",
+    "audio",
+    "motion_grammar"
+  ],
+  "properties": {
+    "schema": { "const": "auditreel.video-manifest/v5" },
+    "run": { "type": "string", "minLength": 1 },
+    "entity_id": { "type": "string", "minLength": 1 },
+
+    "business": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "trade", "city", "state", "query"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "trade": { "type": "string", "minLength": 1 },
+        "city": { "type": "string", "minLength": 1 },
+        "state": { "type": "string", "minLength": 1 },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "description": "SOP Step 2: {trade} {city} {state}. Never the business name."
+        },
+        "phone": { "type": ["string", "null"] },
+        "profile_url": { "type": ["string", "null"] }
+      }
+    },
+
+    "capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "session_class",
+        "egress",
+        "viewport",
+        "device_scale_factor",
+        "timebase",
+        "captured_at",
+        "hygiene"
+      ],
+      "properties": {
+        "session_class": {
+          "enum": ["signed_out_us", "signed_in_fallback"],
+          "description": "SOP Step 3 + plan section 2. Order-sensitive claims may bind ONLY to signed_out_us."
+        },
+        "egress": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ip_country", "region", "org", "verified_at"],
+          "properties": {
+            "ip_country": {
+              "type": "string",
+              "minLength": 2,
+              "description": "Must be 'US' for any order-sensitive claim. Enforced by the linter, not by this schema, so a blocked run can still serialise its own evidence."
+            },
+            "region": { "type": "string" },
+            "org": { "type": "string" },
+            "verified_at": { "type": "string", "format": "date-time" }
+          }
+        },
+        "viewport": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["width", "height"],
+          "properties": {
+            "width": { "type": "integer", "minimum": 320 },
+            "height": { "type": "integer", "minimum": 240 }
+          }
+        },
+        "device_scale_factor": { "type": "number", "minimum": 1 },
+        "masked_chrome_css_px": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Browser chrome cropped off the top of the capture, in CSS px. Every focus box is projected through it, so it belongs to the capture rather than to the render invocation: a manifest that cannot carry it renders the `record` lane's 55px at 0 and puts every highlight 55px low, silently. 0 for the Playwright lane, which frames no chrome."
+        },
+        "geo_pin": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["lat", "lng", "label"],
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" },
+            "label": { "type": "string" }
+          }
+        },
+        "timebase": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["offset_ms", "confidence", "drift_frames", "method"],
+          "description": "Plan section 3b. Reconciles the screen-recording clock with the DOM event log. A run with an undetected marker must never reach here.",
+          "properties": {
+            "offset_ms": { "type": "number" },
+            "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+            "drift_frames": {
+              "type": "number",
+              "description": "Disagreement between the head and tail sync flashes, in frames. Gate: absolute value <= 1."
+            },
+            "method": { "const": "luma_flash_v1" }
+          }
+        },
+        "captured_at": { "type": "string", "format": "date-time" },
+        "hygiene": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ephemeral_profile",
+            "focus_enabled",
+            "autofill_disabled",
+            "chrome_masked",
+            "tcc_preflight_passed",
+            "leak_scan_passed"
+          ],
+          "properties": {
+            "ephemeral_profile": { "const": true },
+            "focus_enabled": { "type": "boolean" },
+            "autofill_disabled": { "const": true },
+            "chrome_masked": { "const": true },
+            "tcc_preflight_passed": { "const": true },
+            "leak_scan_passed": { "const": true },
+            "leak_scan_findings": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Must be empty for a passing scan; retained for the audit trail."
+            }
+          }
+        }
+      }
+    },
+
+    "renderer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "enum": ["remotion", "hyperframes", "legacy_pil"] },
+        "version": { "type": "string" },
+        "commit": { "type": ["string", "null"] },
+        "render_hash": { "type": ["string", "null"] }
+      }
+    },
+
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "fps", "duration_s"],
+      "properties": {
+        "width": { "const": 1920 },
+        "height": { "const": 1080 },
+        "fps": { "const": 30 },
+        "duration_s": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+
+    "voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "voice_id", "model", "approx_timestamps", "wpm", "lufs", "true_peak_db"],
+      "properties": {
+        "provider": { "enum": ["fish_audio", "elevenlabs"] },
+        "voice_id": { "type": "string", "minLength": 1 },
+        "model": { "type": "string" },
+        "speed": { "type": ["number", "null"] },
+        "approx_timestamps": {
+          "const": false,
+          "description": "Estimated timings are never acceptable; cues bind to real character segments."
+        },
+        "wpm": { "type": "number" },
+        "lufs": { "type": "number" },
+        "true_peak_db": { "type": "number" },
+        "sections": { "type": "integer", "minimum": 1 }
+      }
+    },
+
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raw_recording", "cut_map", "screenshots"],
+      "description": "Plan section 3. The raw recording is authoritative for every temporal and scroll-depth claim.",
+      "properties": {
+        "raw_recording": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["path", "sha256", "duration_s", "fps"],
+          "properties": {
+            "path": { "type": "string" },
+            "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "duration_s": { "type": "number", "exclusiveMinimum": 0 },
+            "fps": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "cut_map": {
+          "type": "array",
+          "description": "Maps edit-timeline spans back to raw-timeline spans. Empty means the edit timeline IS the raw timeline.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["raw_start", "raw_end", "edit_start", "edit_end", "reason"],
+            "properties": {
+              "raw_start": { "type": "number", "minimum": 0 },
+              "raw_end": { "type": "number", "minimum": 0 },
+              "edit_start": { "type": "number", "minimum": 0 },
+              "edit_end": { "type": "number", "minimum": 0 },
+              "reason": { "enum": ["page_load_wait", "head_trim", "tail_trim"] }
+            }
+          }
+        },
+        "protected_ranges": {
+          "type": "array",
+          "description": "Raw-timeline spans in which no cut is permitted: the search-to-scroll-to-absence segment, cold open, CTA, and any quoted evidence.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["raw_start", "raw_end", "label"],
+            "properties": {
+              "raw_start": { "type": "number", "minimum": 0 },
+              "raw_end": { "type": "number", "minimum": 0 },
+              "label": { "type": "string" }
+            }
+          }
+        },
+        "screenshots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "path", "kind", "sha256", "captured_at", "source_url"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "path": { "type": "string" },
+              "kind": { "enum": ["full_page", "cropped", "viewport"] },
+              "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+              "captured_at": { "type": "string", "format": "date-time" },
+              "source_url": { "type": "string" },
+              "scroll_offset_css_px": { "type": ["number", "null"] }
+            }
+          }
+        }
+      }
+    },
+
+    "beats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["beat", "visual", "start", "end", "sentence_ids", "source"],
+        "properties": {
+          "beat": {
+            "enum": [
+              "cold_open",
+              "first_results",
+              "rank_reveal",
+              "competitor_trust",
+              "prospect_friction",
+              "review_compare",
+              "cta"
+            ]
+          },
+          "visual": { "type": "string" },
+          "start": { "type": "number", "minimum": 0 },
+          "end": { "type": "number", "minimum": 0 },
+          "sentence_ids": { "type": "array", "items": { "type": "string" } },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "ref"],
+            "description": "kind=recording plays real footage (OffthreadVideo); kind=plate holds a real screenshot; kind=composed is a generated card (summary/CTA only).",
+            "properties": {
+              "kind": { "enum": ["recording", "plate", "composed"] },
+              "ref": { "type": "string" },
+              "raw_start": { "type": ["number", "null"] },
+              "raw_end": { "type": ["number", "null"] }
+            }
+          },
+          "camera": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["from_scale", "to_scale"],
+            "properties": {
+              "from_scale": { "type": "number", "minimum": 1.0, "maximum": 1.6 },
+              "to_scale": { "type": "number", "minimum": 1.0, "maximum": 1.6 },
+              "target_box_id": { "type": ["string", "null"] },
+              "ease": { "enum": ["spring", "linear"] }
+            }
+          }
+        }
+      }
+    },
+
+    "cues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sentence_id",
+          "phrase",
+          "cue_start",
+          "cue_end",
+          "attention_device",
+          "evidence_id",
+          "display_label",
+          "anchor_method",
+          "animate_in_ms"
+        ],
+        "properties": {
+          "sentence_id": { "type": "string" },
+          "start_word": { "type": ["string", "null"] },
+          "end_word": { "type": ["string", "null"] },
+          "phrase": { "type": "string" },
+          "cue_start": { "type": "number", "minimum": 0 },
+          "cue_end": { "type": "number", "minimum": 0 },
+          "attention_device": {
+            "enum": ["spotlight", "marker_circle", "underline", "rank_label", "callout", "split_compare", "count_up"],
+            "description": "SOP Step 32: exactly one device per cue, and the linter forbids two cues of any device overlapping in time."
+          },
+          "evidence_id": { "type": "string", "minLength": 1 },
+          "display_label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Human-readable badge text. Must never echo a raw evidence id (v4 rule, retained)."
+          },
+          "focus_box": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["x", "y", "width", "height", "capture_viewport", "device_scale_factor"],
+            "description": "SOP Step 31: DOM rect in CSS px plus the frame it was measured in. Renderer re-projects; it never estimates.",
+            "properties": {
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "width": { "type": "number", "exclusiveMinimum": 0 },
+              "height": { "type": "number", "exclusiveMinimum": 0 },
+              "scroll_offset_css_px": { "type": "number" },
+              "capture_viewport": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["width", "height"],
+                "properties": {
+                  "width": { "type": "integer" },
+                  "height": { "type": "integer" }
+                }
+              },
+              "device_scale_factor": { "type": "number", "minimum": 1 }
+            }
+          },
+          "anchor_method": { "enum": ["phrase_exact", "phrase_fuzzy", "beat_relative"] },
+          "animate_in_ms": { "type": "integer", "minimum": 150, "maximum": 300 },
+          "highlight_duration_ms": { "type": ["integer", "null"] }
+        }
+      }
+    },
+
+    "captions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sentence_id", "text", "start", "end", "position"],
+        "properties": {
+          "sentence_id": { "type": "string" },
+          "text": { "type": "string", "minLength": 1 },
+          "start": { "type": "number", "minimum": 0 },
+          "end": { "type": "number", "minimum": 0 },
+          "lines": { "type": "integer", "minimum": 1, "maximum": 2 },
+          "position": { "enum": ["lower_third", "upper_third"] }
+        }
+      }
+    },
+
+    "narration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sentences", "template_version", "linted"],
+      "properties": {
+        "template_version": { "type": "string" },
+        "linted": {
+          "const": true,
+          "description": "Plan section 1: templates pass the banned-language linter BEFORE capture fills their slots."
+        },
+        "sentences": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "text", "evidence_ids", "claim_type", "order_sensitive"],
+            "properties": {
+              "id": { "type": "string" },
+              "text": { "type": "string", "minLength": 1 },
+              "evidence_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string" },
+                "description": "SOP Step 25: a sentence without evidence ids must not be rendered."
+              },
+              "claim_type": {
+                "enum": [
+                  "direct_observation",
+                  "comparison",
+                  "customer_friction_interpretation",
+                  "recommendation",
+                  "cta"
+                ]
+              },
+              "order_sensitive": {
+                "type": "boolean",
+                "description": "True for rank, ordering, absence-from-results and 'what a customer sees' claims. The linter refuses to bind these to a signed_in_fallback capture."
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "evidence_register": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "source_url", "captured_at", "session_class", "summary"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": {
+            "enum": [
+              "search_result_order",
+              "target_absence",
+              "target_rank",
+              "profile_field",
+              "review_sample",
+              "website_state",
+              "social_state",
+              "competitor_profile"
+            ]
+          },
+          "source_url": { "type": "string" },
+          "captured_at": { "type": "string", "format": "date-time" },
+          "session_class": { "enum": ["signed_out_us", "signed_in_fallback"] },
+          "summary": { "type": "string", "minLength": 1 },
+          "screenshot_ids": { "type": "array", "items": { "type": "string" } },
+          "sha256": { "type": ["string", "null"] }
+        }
+      }
+    },
+
+    "issues": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "description": "SOP Step 20: search visibility is mandatory, maximum three total.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "severity", "customer_impact", "evidence_ids"],
+        "properties": {
+          "type": {
+            "enum": [
+              "search_visibility",
+              "no_website_linked",
+              "broken_website",
+              "website_friction",
+              "low_review_volume",
+              "weak_review_recency",
+              "missing_owner_responses",
+              "limited_photos",
+              "missing_services",
+              "missing_booking_or_quote",
+              "weak_next_step",
+              "incomplete_profile",
+              "verified_social_inactivity"
+            ]
+          },
+          "severity": { "enum": ["low", "medium", "high"] },
+          "customer_impact": { "type": "string", "minLength": 1 },
+          "evidence_ids": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    },
+
+    "competitor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "organic_position", "selection_reason", "comparability", "evidence_ids"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "organic_position": { "type": "integer", "minimum": 1 },
+        "profile_url": { "type": ["string", "null"] },
+        "website_url": { "type": ["string", "null"] },
+        "rating": { "type": ["number", "null"] },
+        "review_count": { "type": ["integer", "null"] },
+        "selection_reason": { "type": "string", "minLength": 1 },
+        "comparability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ranked_above_target",
+            "same_trade_category",
+            "service_area_overlaps",
+            "not_directory_or_marketplace",
+            "website_http_200_twice"
+          ],
+          "description": "Plan section 7: all five must be true or the competitor is rejected. Written as a test because Thomas Roofing's 403 was caught by judgement alone.",
+          "properties": {
+            "ranked_above_target": { "const": true },
+            "same_trade_category": { "const": true },
+            "service_area_overlaps": { "const": true },
+            "not_directory_or_marketplace": { "const": true },
+            "website_http_200_twice": { "const": true },
+            "probe_log": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "evidence_ids": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    },
+
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rows"],
+      "description": "SOP Step 40: compare only like-for-like fields. Each row names ONE field and supplies both sides of it, so comparing a competitor's review count against a prospect's photo count is not expressible.",
+      "properties": {
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["field", "label", "left", "right", "evidence_ids"],
+            "properties": {
+              "field": {
+                "enum": [
+                  "rating",
+                  "review_count",
+                  "recent_review_age",
+                  "owner_responses_in_sample",
+                  "website_button",
+                  "booking_or_quote",
+                  "photos"
+                ]
+              },
+              "label": { "type": "string", "minLength": 1 },
+              "left": { "type": ["string", "number"] },
+              "right": { "type": ["string", "number"] },
+              "right_is_weaker": { "type": "boolean" },
+              "count_up": { "type": "boolean" },
+              "evidence_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "cta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "visible_from", "visible_to", "lines"],
+      "properties": {
+        "url": { "const": "https://cal.com/flowaudit/audit" },
+        "visible_from": { "type": "number", "minimum": 0 },
+        "visible_to": { "type": "number", "minimum": 0 },
+        "lines": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["voice_master", "word_timestamps", "bed", "sfx"],
+      "properties": {
+        "voice_master": { "type": "string" },
+        "narration_stem": {
+          "type": ["string", "null"],
+          "description": "Pre-music stem. The whisper WER gate measures THIS, not the final mix."
+        },
+        "word_timestamps": { "type": "string" },
+        "section_alignments": { "type": ["string", "null"] },
+        "bed": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["path", "gain_db", "generated"],
+          "properties": {
+            "path": { "type": "string" },
+            "gain_db": { "type": "number", "maximum": -18 },
+            "generated": { "const": true }
+          }
+        },
+        "sfx": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["at", "kind", "path", "gain_db"],
+            "properties": {
+              "at": { "type": "number", "minimum": 0 },
+              "kind": { "enum": ["click", "whoosh", "transition"] },
+              "path": { "type": "string" },
+              "gain_db": { "type": "number", "maximum": -12 }
+            }
+          }
+        }
+      }
+    },
+
+    "motion_grammar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_zoom", "one_device_at_a_time"],
+      "properties": {
+        "max_zoom": { "type": "number", "maximum": 1.6 },
+        "one_device_at_a_time": { "const": true },
+        "allowed_transitions": {
+          "type": "array",
+          "items": { "enum": ["crossfade", "cut", "wipe"] }
+        }
+      }
+    }
+  }
+}

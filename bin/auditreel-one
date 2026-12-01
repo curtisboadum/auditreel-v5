@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# @status: green — thin wrapper around auditreel.pipeline:main
+# @issues: none
+# @todo: none
+#
+# Render one audit video end-to-end for a leads.db entity_id.
+#   bin/auditreel-one <entity_id> [--competitor ID] [--resume] [--headful]
+#                     [--engine auto|macsay|elevenlabs] [--settings PATH]
+set -euo pipefail
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+exec uv run --project "$REPO_DIR" auditreel-one "$@"

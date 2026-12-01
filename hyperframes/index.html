@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1116;
+        --panel: #151a21;
+        --ink: #f4f6f8;
+        --muted: #9aa7b4;
+        --accent: #37d0a6;
+        --warning: #e7b75f;
+      }
+      * { box-sizing: border-box; }
+      .clip { visibility: hidden; }
+      html, body {
+        width: 1920px;
+        height: 1080px;
+        margin: 0;
+        overflow: hidden;
+        background: var(--bg);
+        font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      #stage { position: absolute; inset: 0; background: var(--bg); }
+      #browser-shell {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        border: 0;
+        border-radius: 0;
+        background: #fff;
+        box-shadow: 0 28px 90px rgba(0,0,0,.4);
+      }
+      #evidence-frame {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform-origin: 50% 50%;
+        will-change: transform, opacity;
+      }
+      #source-bridge {
+        position: absolute;
+        z-index: 2;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        will-change: transform, opacity;
+        pointer-events: none;
+      }
+      #vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(180deg, rgba(5,8,12,.04), rgba(5,8,12,.18));
+      }
+      #source-chrome-mask {
+        position: absolute;
+        z-index: 3;
+        top: 42px;
+        right: 208px;
+        width: 305px;
+        height: calc(100% - 82px);
+        border-radius: 14px;
+        background: rgba(246,248,247,.91);
+        backdrop-filter: blur(9px) saturate(.65);
+        box-shadow: inset 1px 0 rgba(255,255,255,.65);
+        pointer-events: none;
+      }
+      #query-typing {
+        position: absolute;
+        left: 50%;
+        top: 56px;
+        min-width: 760px;
+        transform: translateX(-50%);
+        padding: 19px 28px;
+        border: 1px solid rgba(255,255,255,.18);
+        border-radius: 16px;
+        background: rgba(14,17,22,.94);
+        color: var(--ink);
+        font-size: 34px;
+        font-weight: 650;
+        letter-spacing: -.02em;
+        box-shadow: 0 16px 55px rgba(0,0,0,.3);
+      }
+      #query-typing::after { content: ""; display: inline-block; width: 3px; height: 34px; margin-left: 5px; background: var(--accent); vertical-align: -5px; }
+      #attention-circle {
+        position: absolute;
+        z-index: 5;
+        overflow: visible;
+        pointer-events: none;
+      }
+      #attention-circle rect {
+        fill: transparent;
+        stroke: var(--warning);
+        stroke-width: 8;
+        vector-effect: non-scaling-stroke;
+        filter: drop-shadow(0 2px 9px rgba(0,0,0,.4));
+      }
+      #attention-spotlight {
+        position: absolute;
+        z-index: 5;
+        border: 4px solid var(--accent);
+        border-radius: 16px;
+        box-shadow: 0 0 0 2200px rgba(7,10,14,.70);
+        pointer-events: none;
+      }
+      #motion-cursor {
+        position: absolute;
+        z-index: 6;
+        width: 30px;
+        height: 38px;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate3d(0,0,0);
+        will-change: transform, opacity;
+        filter: drop-shadow(0 3px 5px rgba(0,0,0,.45));
+      }
+      #motion-cursor svg { display: block; width: 100%; height: 100%; }
+      #evidence-label {
+        position: absolute;
+        z-index: 4;
+        right: 270px;
+        top: 76px;
+        max-width: 980px;
+        padding: 16px 22px;
+        border-left: 5px solid var(--accent);
+        border-radius: 0 12px 12px 0;
+        background: rgba(14,17,22,.93);
+        color: var(--ink);
+        font-size: 31px;
+        font-weight: 720;
+        letter-spacing: -.02em;
+        box-shadow: 0 12px 36px rgba(0,0,0,.25);
+      }
+      #caption {
+        position: absolute;
+        z-index: 4;
+        left: 50%;
+        bottom: 190px;
+        max-width: 1460px;
+        transform: translateX(-50%);
+        padding: 14px 25px 16px;
+        border-radius: 13px;
+        background: rgba(9,12,16,.92);
+        color: var(--ink);
+        font-size: 47px;
+        font-weight: 760;
+        line-height: 1.14;
+        letter-spacing: -.025em;
+        text-align: center;
+        text-wrap: balance;
+        box-shadow: 0 12px 42px rgba(0,0,0,.34);
+      }
+      #caption .caption-word { color: var(--ink); transition: color 160ms cubic-bezier(.2,.8,.2,1); }
+      #caption .caption-word + .caption-word::before { content: " "; }
+      #caption .active-word { color: var(--accent); }
+      #capture-context {
+        position: absolute;
+        z-index: 4;
+        right: 78px;
+        bottom: 265px;
+        padding: 9px 13px;
+        border-radius: 8px;
+        background: rgba(9,12,16,.90);
+        color: var(--ink);
+        font-size: 21px;
+        font-weight: 650;
+      }
+      #cta-card {
+        position: absolute;
+        inset: 0;
+        display: none;
+        place-items: center;
+        background:
+          radial-gradient(circle at 74% 25%, rgba(55,208,166,.12), transparent 34%),
+          radial-gradient(circle at 20% 85%, rgba(231,183,95,.08), transparent 32%),
+          var(--bg);
+      }
+      #cta-content { width: 1420px; text-align: left; }
+      #cta-kicker { margin-bottom: 28px; color: var(--accent); font-size: 27px; font-weight: 760; letter-spacing: .16em; text-transform: uppercase; }
+      #cta-title { max-width: 1280px; margin: 0 0 48px; color: var(--ink); font-size: 78px; line-height: 1.03; letter-spacing: -.045em; }
+      #cta-value { max-width: 1180px; margin: -20px 0 38px; color: var(--muted); font-size: 34px; line-height: 1.35; }
+      #cta-url { display: inline-block; padding: 24px 34px; border: 2px solid var(--accent); border-radius: 16px; color: var(--ink); font-size: 40px; font-weight: 750; }
+      #wordmark {
+        position: absolute;
+        right: 74px;
+        top: 65px;
+        z-index: 4;
+        padding: 9px 14px;
+        border-radius: 9px;
+        background: rgba(9,12,16,.94);
+        color: var(--ink);
+        font-size: 27px;
+        font-weight: 760;
+        letter-spacing: -.02em;
+      }
+      #cta-card { z-index: 2; }
+      #fix-flow {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: none;
+        place-items: start center;
+        padding: 120px 110px 310px;
+        background:
+          radial-gradient(circle at 24% 22%, rgba(55,208,166,.10), transparent 32%),
+          var(--bg);
+      }
+      #fix-flow-inner { width: 1420px; }
+      #fix-kicker { margin-bottom: 10px; color: var(--accent); font-size: 20px; font-weight: 760; letter-spacing: .15em; text-transform: uppercase; }
+      #fix-title { margin: 0 0 24px; color: var(--ink); font-size: 42px; line-height: 1.04; letter-spacing: -.035em; }
+      #fix-steps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+      #fix-line { position: absolute; left: 15%; right: 15%; top: 25px; height: 2px; transform-origin: left; background: linear-gradient(90deg, var(--accent), var(--warning)); }
+      .fix-step { position: relative; display: flex; align-items: center; gap: 16px; min-height: 70px; padding: 14px 18px; border: 1px solid rgba(255,255,255,.11); border-radius: 15px; background: rgba(21,26,33,.97); }
+      .fix-number { display: grid; flex: 0 0 auto; width: 40px; height: 40px; place-items: center; border-radius: 50%; background: var(--accent); color: #092019; font-size: 18px; font-weight: 850; }
+      .fix-step:nth-child(4) .fix-number { background: var(--warning); color: #000; }
+      .fix-label { color: var(--ink); font-size: 25px; font-weight: 730; line-height: 1.15; letter-spacing: -.02em; }
+      #fix-footnote { margin-top: 18px; color: var(--muted); font-size: 20px; font-weight: 620; }
+      @media (prefers-reduced-motion: reduce) {
+        #evidence-frame { transform: none !important; }
+        #motion-cursor { display: none !important; }
+        #fix-flow * { transform: none !important; transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="auditreel" data-no-timeline data-start="0" data-duration="__VIDEO_DURATION__" data-width="1920" data-height="1080" data-fps="30">
+      <div id="stage">
+        <div id="browser-shell" data-layout-allow-overflow>__BROWSER_MEDIA__<img id="source-bridge" alt="" aria-hidden="true"><div id="source-chrome-mask" aria-hidden="true"></div><div id="vignette"></div></div>
+        <div id="query-typing" hidden></div>
+        <svg id="attention-circle" hidden><rect x="4" y="4" rx="16" ry="16"></rect></svg>
+        <div id="attention-spotlight" hidden></div>
+        <div id="motion-cursor" aria-hidden="true"><svg viewBox="0 0 30 38"><path d="M3 2v27l7-6 5 12 6-3-5-11h10L3 2Z" fill="#fff" stroke="#111820" stroke-width="2" stroke-linejoin="round"/></svg></div>
+        <div id="evidence-label"></div>
+        <div id="caption"></div>
+        <div id="capture-context"></div>
+        <div id="wordmark">FlowAudit</div>
+        <div id="fix-flow"><div id="fix-flow-inner"><div id="fix-kicker">The first test I’d run</div><h2 id="fix-title">Add one useful page.</h2><div id="fix-steps"><div id="fix-line"></div><div class="fix-step"><div class="fix-number">1</div><div class="fix-label">Service + location promise</div></div><div class="fix-step"><div class="fix-number">2</div><div class="fix-label">Tap to call or quote</div></div><div class="fix-step"><div class="fix-number">3</div><div class="fix-label">Review proof</div></div></div><div id="fix-footnote">Then connect that page to the Website button on Google.<br>A first test, not a guarantee.</div></div></div>
+        <div id="cta-card"><div id="cta-content"><div id="cta-kicker">Don’t take my word for it</div><h1 id="cta-title">Run this exact search.</h1><div id="cta-value">Looks fine? Leave it alone. If not, I’ll send the first version I’d test.</div><div id="cta-url">Reply “show me”</div></div></div>
+        <audio id="voiceover" src="./voiceover.opus" preload="auto" data-start="0" data-duration="__VOICE_DURATION__" data-track-index="1" data-volume="1"></audio>
+        <audio id="foley" src="./foley.wav" preload="auto" data-start="0" data-duration="__VIDEO_DURATION__" data-track-index="2" data-volume="0.38"></audio>
+      </div>
+    </div>
+    <script type="module">
+      const [manifest, evidence] = await Promise.all([
+        fetch("./video-manifest.json").then((response) => response.json()),
+        fetch("./evidence.json").then((response) => response.json()),
+      ]);
+      const SUPPORTED_MANIFEST_SCHEMA = "auditreel.video-manifest/v4";
+      if (manifest.schema !== SUPPORTED_MANIFEST_SCHEMA) {
+        throw new Error(
+          `manifest schema ${manifest.schema} is not the supported ${SUPPORTED_MANIFEST_SCHEMA}`,
+        );
+      }
+
+      const root = document.querySelector("#root");
+      const frame = document.querySelector("#evidence-frame");
+      const hasBrowserVideo = frame.tagName === "VIDEO";
+      const browser = document.querySelector("#browser-shell");
+      const label = document.querySelector("#evidence-label");
+      const caption = document.querySelector("#caption");
+      const circle = document.querySelector("#attention-circle");
+      const circleRect = circle.querySelector("rect");
+      const spotlight = document.querySelector("#attention-spotlight");
+      const motionCursor = document.querySelector("#motion-cursor");
+      const queryTyping = document.querySelector("#query-typing");
+      const ctaCard = document.querySelector("#cta-card");
+      const ctaUrl = document.querySelector("#cta-url");
+      const ctaContent = document.querySelector("#cta-content");
+      const fixFlow = document.querySelector("#fix-flow");
+      const fixTitle = document.querySelector("#fix-title");
+      const fixSteps = [...document.querySelectorAll(".fix-step")];
+      const fixLine = document.querySelector("#fix-line");
+      const fixFootnote = document.querySelector("#fix-footnote");
+      const captureContext = document.querySelector("#capture-context");
+      const sourceChromeMask = document.querySelector("#source-chrome-mask");
+      const sourceBridge = document.querySelector("#source-bridge");
+      const screenshots = new Map(evidence.screenshots.map((item) => [item.evidence_id, item.render_path]));
+      const imageForBeat = {
+        typed_search: "search.first_screen",
+        local_results: "search.first_screen",
+        rank_reveal: "search.screenshot",
+        evidence_proof: "target.profile_screenshot",
+        first_test: "target.profile_screenshot",
+      };
+      const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
+      const easeOutCubic = (value) => 1 - Math.pow(1 - clamp(value), 3);
+      const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const current = (items, time) => items.find((item) => time >= item.start_seconds && time < item.end_seconds) || items.at(-1);
+      const hideAttention = () => { circle.hidden = true; circle.style.display = "none"; spotlight.hidden = true; spotlight.style.display = "none"; motionCursor.style.opacity = "0"; frame.style.transform = "none"; frame.style.transformOrigin = "50% 50%"; sourceBridge.style.transform = "none"; sourceBridge.style.transformOrigin = "50% 50%"; };
+
+      function renderAt(time) {
+        const beat = current(manifest.beats, time);
+        if (!beat) return;
+        const isCta = beat.key === "cta";
+        const isCtaCard = isCta && time >= beat.end_seconds - 4;
+        const isFix = beat.key === "first_test";
+        ctaCard.style.display = isCtaCard ? "grid" : "none";
+        fixFlow.style.display = isFix ? "block" : "none";
+        captureContext.style.display = isCtaCard || isFix ? "none" : "block";
+        captureContext.textContent = `Public evidence • ${evidence.captured_at.slice(0, 10)} • one audit`;
+        browser.style.display = isCtaCard || isFix ? "none" : "block";
+        sourceChromeMask.style.display = "none";
+        label.style.display = "none";
+        const beatProgress = clamp((time - beat.start_seconds) / .25);
+        label.style.opacity = String(easeOutCubic(beatProgress));
+        label.style.transform = `translateY(${(1 - easeOutCubic(beatProgress)) * 10}px)`;
+
+        const screenshot = screenshots.get(imageForBeat[beat.key]);
+        if (!hasBrowserVideo && screenshot && !frame.src.endsWith(screenshot)) frame.src = screenshot;
+        frame.style.opacity = String(.84 + .16 * easeOutCubic(beatProgress));
+        const coldBridge = beat.key === "typed_search" && time >= beat.start_seconds + 4.8;
+        const websiteBridge = beat.key === "evidence_proof";
+        const bridgeId = coldBridge ? "search.first_screen" : websiteBridge ? "target.profile_screenshot" : null;
+        const bridgePath = hasBrowserVideo ? null : (bridgeId ? screenshots.get(bridgeId) : null);
+        sourceBridge.style.display = bridgePath ? "block" : "none";
+        if (bridgePath && !sourceBridge.src.endsWith(bridgePath)) sourceBridge.src = bridgePath;
+        if (bridgePath) {
+          const span = Math.max(.1, beat.end_seconds - beat.start_seconds);
+          const drift = clamp((time - beat.start_seconds) / span);
+          sourceBridge.style.opacity = "1";
+          sourceBridge.style.transformOrigin = "50% 50%";
+          sourceBridge.style.transform = prefersReducedMotion ? "none" : `scale(${1.006 + drift * .008}) translate(${(drift - .5) * 4}px,${Math.sin(drift * Math.PI) * -2}px)`;
+        }
+        queryTyping.hidden = hasBrowserVideo || beat.key !== "typed_search";
+        if (!hasBrowserVideo && beat.key === "typed_search") {
+          const progress = clamp((time - beat.start_seconds) / 2.2);
+          queryTyping.textContent = evidence.query.slice(0, Math.ceil(evidence.query.length * progress));
+        }
+
+        const captionEvent = manifest.captions.events.find((event) => time >= event.start_seconds && time < event.end_seconds);
+        caption.replaceChildren();
+        for (const word of captionEvent?.words || []) {
+          const span = document.createElement("span");
+          span.className = `caption-word${time >= word.start && time < word.end ? " active-word" : ""}`;
+          span.textContent = word.text;
+          caption.append(span);
+        }
+        if (captionEvent && !(captionEvent.words || []).length) caption.textContent = captionEvent.text;
+        caption.style.display = !captionEvent ? "none" : "block";
+
+        if (isFix) {
+          const progress = clamp((time - beat.start_seconds) / Math.max(.1, beat.end_seconds - beat.start_seconds));
+          const titleIn = easeOutCubic(clamp(progress / .18));
+          fixTitle.style.opacity = String(titleIn);
+          fixTitle.style.transform = `translateY(${(1 - titleIn) * 16}px)`;
+          fixSteps.forEach((step, index) => {
+            const local = easeOutCubic(clamp((progress - (.16 + index * .18)) / .18));
+            step.style.opacity = local > .02 ? "1" : "0";
+            step.style.transform = `translateY(${(1 - local) * 20}px)`;
+          });
+          fixLine.style.transform = `scaleX(${easeOutCubic(clamp((progress - .28) / .48))})`;
+          const footnoteIn = easeOutCubic(clamp((progress - .72) / .2));
+          fixFootnote.style.opacity = String(footnoteIn);
+        }
+        if (isCtaCard) {
+          const cardStart = beat.end_seconds - 4;
+          const ctaIn = easeOutCubic(clamp((time - cardStart) / .32));
+          ctaContent.style.opacity = String(ctaIn);
+          ctaContent.style.transform = `translateY(${(1 - ctaIn) * 18}px)`;
+          const replyIn = easeOutCubic(clamp((time - cardStart - 1.1) / .28));
+          ctaUrl.style.opacity = String(replyIn);
+          ctaUrl.style.transform = `translateY(${(1 - replyIn) * 10}px)`;
+        }
+
+        hideAttention();
+        const action = manifest.actions.find((item) => time >= item.start_seconds && time < item.end_seconds);
+        // Screenshot-era fallback cues use different viewport geometry. The
+        // live browser follows the canonical action timeline exclusively.
+        const cue = action || hasBrowserVideo ? null : manifest.cues.find((item) => time >= item.start_seconds && time < item.end_seconds);
+        const contextBase = `Public evidence • ${evidence.captured_at.slice(0, 10)} • one audit`;
+        const focus = action?.runtime_trace_bound && action?.target_box
+          ? { ...action, focus_box: action.target_box, kind: action.action_type, evidence_id: action.target_evidence_id }
+          : cue;
+        // Badge wording comes exclusively from the manifest's display_label
+        // map; raw provenance IDs must never reach rendered pixels.
+        captureContext.textContent = focus
+          ? `${contextBase} • ${focus.display_label || "on-screen evidence"}`
+          : contextBase;
+        if (action && action.cursor_path?.length && !isCtaCard && !prefersReducedMotion) {
+          const progress = easeOutCubic(clamp((time - action.start_seconds) / Math.max(.25, (action.settle_ms || 320) / 1000)));
+          const first = action.cursor_path[0];
+          const last = action.cursor_path.at(-1);
+          const shellRect = browser.getBoundingClientRect();
+          const x = shellRect.left + (first[0] + (last[0] - first[0]) * progress) * shellRect.width;
+          const y = shellRect.top + (first[1] + (last[1] - first[1]) * progress) * shellRect.height;
+          motionCursor.style.opacity = "1";
+          motionCursor.style.transform = `translate3d(${x}px,${y}px,0)`;
+        }
+        if (!focus || !focus.focus_box || isCtaCard) return;
+        const local = clamp((time - focus.start_seconds) / Math.max(.24, focus.end_seconds - focus.start_seconds));
+        const zoomProgress = local < .35
+          ? easeOutCubic(local / .35)
+          : local > .72 ? easeOutCubic((1 - local) / .28) : 1;
+        const progress = focus.kind === "zoom" ? zoomProgress : easeOutCubic(clamp(local / .22));
+        const box = focus.focus_box;
+        const shellRect = browser.getBoundingClientRect();
+        const scaleX = shellRect.width / 1920;
+        const scaleY = shellRect.height / 1080;
+        const x = shellRect.left + box.x * scaleX;
+        const y = shellRect.top + box.y * scaleY;
+        const width = box.width * scaleX;
+        const height = box.height * scaleY;
+        if (focus.kind === "zoom") {
+          const originX = clamp((box.x + box.width / 2) / 1920) * 100;
+          const originY = clamp((box.y + box.height / 2) / 1080) * 100;
+          frame.style.transformOrigin = `${originX}% ${originY}%`;
+          const desiredScale = action ? (action.camera_scale || 1.16) : 1.16;
+          frame.style.transform = prefersReducedMotion ? "none" : `scale(${1 + (desiredScale - 1) * progress})`;
+          if (bridgePath) {
+            sourceBridge.style.transformOrigin = `${originX}% ${originY}%`;
+            sourceBridge.style.transform = prefersReducedMotion ? "none" : `scale(${1 + (desiredScale - 1) * progress})`;
+          }
+        } else if (focus.kind === "circle") {
+          circle.hidden = false;
+          circle.style.display = "block";
+          circle.setAttribute("width", String(width + 28));
+          circle.setAttribute("height", String(height + 28));
+          circle.style.left = `${x - 14}px`;
+          circle.style.top = `${y - 14}px`;
+          circleRect.setAttribute("width", String(width + 20));
+          circleRect.setAttribute("height", String(height + 20));
+          circleRect.style.strokeDasharray = "1";
+          circleRect.setAttribute("pathLength", "1");
+          circleRect.style.strokeDashoffset = String(1 - progress);
+        } else if (focus.kind === "spotlight") {
+          spotlight.hidden = false;
+          spotlight.style.display = "block";
+          spotlight.style.left = `${x - 10}px`;
+          spotlight.style.top = `${y - 10}px`;
+          spotlight.style.width = `${width + 20}px`;
+          spotlight.style.height = `${height + 20}px`;
+          spotlight.style.opacity = String(progress);
+        }
+      }
+
+      window.addEventListener("hf-seek", (event) => renderAt(Number(event.detail?.time || 0)));
+      renderAt(0);
+    </script>
+  </body>
+</html>

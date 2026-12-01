@@ -1,0 +1,625 @@
+{
+  "schema": "auditreel.video-manifest/v5",
+  "run": "fixture-run",
+  "entity_id": "fixture000000000",
+  "business": {
+    "name": "Fixture Roofing Company",
+    "trade": "roofing contractors",
+    "city": "Orlando",
+    "state": "Florida",
+    "query": "roofing contractors Orlando Florida",
+    "phone": "+1 555-000-0000",
+    "profile_url": "https://maps.google.com/?cid=1"
+  },
+  "capture": {
+    "session_class": "signed_out_us",
+    "egress": {
+      "ip_country": "US",
+      "region": "Florida",
+      "org": "AS1234 Example",
+      "verified_at": "2026-08-01T22:15:00+00:00"
+    },
+    "viewport": {
+      "width": 1512,
+      "height": 858
+    },
+    "device_scale_factor": 2,
+    "geo_pin": {
+      "lat": 28.5383,
+      "lng": -81.3792,
+      "label": "Orlando, FL"
+    },
+    "timebase": {
+      "offset_ms": 412.0,
+      "confidence": 0.99,
+      "drift_frames": 0,
+      "method": "luma_flash_v1"
+    },
+    "captured_at": "2026-08-01T22:15:00+00:00",
+    "hygiene": {
+      "ephemeral_profile": true,
+      "focus_enabled": true,
+      "autofill_disabled": true,
+      "chrome_masked": true,
+      "tcc_preflight_passed": true,
+      "leak_scan_passed": true,
+      "leak_scan_findings": []
+    }
+  },
+  "renderer": {
+    "name": "remotion",
+    "version": "4.0.448",
+    "commit": null,
+    "render_hash": null
+  },
+  "output": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration_s": 100.0
+  },
+  "voice": {
+    "provider": "fish_audio",
+    "voice_id": "11111111111111111111111111111111",
+    "model": "s2.1-pro-free",
+    "speed": 0.83,
+    "approx_timestamps": true,
+    "wpm": 158.0,
+    "lufs": -16.1,
+    "true_peak_db": -1.5,
+    "sections": 1
+  },
+  "media": {
+    "raw_recording": {
+      "path": "recordings/session.mov",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "duration_s": 240.0,
+      "fps": 30.0
+    },
+    "cut_map": [
+      {
+        "raw_start": 118.0,
+        "raw_end": 121.0,
+        "edit_start": 118.0,
+        "edit_end": 118.0,
+        "reason": "page_load_wait"
+      }
+    ],
+    "protected_ranges": [
+      {
+        "raw_start": 0.0,
+        "raw_end": 96.0,
+        "label": "search_to_absence"
+      },
+      {
+        "raw_start": 200.0,
+        "raw_end": 240.0,
+        "label": "cta"
+      }
+    ],
+    "screenshots": [
+      {
+        "id": "shot-pack",
+        "path": "screenshots/02-first-results.png",
+        "kind": "full_page",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "captured_at": "2026-08-01T22:15:00+00:00",
+        "source_url": "https://www.google.com/search?q=roofing+contractors",
+        "scroll_offset_css_px": 0
+      },
+      {
+        "id": "shot-prospect-profile",
+        "path": "screenshots/10-prospect-profile.png",
+        "kind": "full_page",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "captured_at": "2026-08-01T22:15:00+00:00",
+        "source_url": "https://maps.google.com/?cid=1",
+        "scroll_offset_css_px": 0
+      },
+      {
+        "id": "shot-prospect-reviews-crop",
+        "path": "screenshots/11-prospect-reviews-crop.png",
+        "kind": "cropped",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "captured_at": "2026-08-01T22:15:00+00:00",
+        "source_url": "https://maps.google.com/?cid=1",
+        "scroll_offset_css_px": 0
+      }
+    ]
+  },
+  "beats": [
+    {
+      "beat": "cold_open",
+      "visual": "Query typed and submitted",
+      "start": 0.0,
+      "end": 8.0,
+      "sentence_ids": [
+        "s01"
+      ],
+      "source": {
+        "kind": "recording",
+        "ref": "recordings/session.mov",
+        "raw_start": 0.0,
+        "raw_end": 8.0
+      },
+      "camera": null
+    },
+    {
+      "beat": "first_results",
+      "visual": "First visible local results",
+      "start": 8.0,
+      "end": 22.0,
+      "sentence_ids": [
+        "s02"
+      ],
+      "source": {
+        "kind": "recording",
+        "ref": "recordings/session.mov",
+        "raw_start": 8.0,
+        "raw_end": 22.0
+      },
+      "camera": null
+    },
+    {
+      "beat": "rank_reveal",
+      "visual": "Scroll the captured order; target absent",
+      "start": 22.0,
+      "end": 42.0,
+      "sentence_ids": [
+        "s03"
+      ],
+      "source": {
+        "kind": "recording",
+        "ref": "recordings/session.mov",
+        "raw_start": 22.0,
+        "raw_end": 42.0
+      },
+      "camera": null
+    },
+    {
+      "beat": "competitor_trust",
+      "visual": "Competitor profile: website button and booking link",
+      "start": 42.0,
+      "end": 62.0,
+      "sentence_ids": [
+        "s04"
+      ],
+      "source": {
+        "kind": "plate",
+        "ref": "shot-pack",
+        "raw_start": null,
+        "raw_end": null
+      },
+      "camera": {
+        "from_scale": 1.0,
+        "to_scale": 1.2,
+        "target_box_id": "ev-competitor-website",
+        "ease": "spring"
+      }
+    },
+    {
+      "beat": "prospect_friction",
+      "visual": "Prospect profile: no website row",
+      "start": 62.0,
+      "end": 80.0,
+      "sentence_ids": [
+        "s05"
+      ],
+      "source": {
+        "kind": "plate",
+        "ref": "shot-prospect-profile",
+        "raw_start": null,
+        "raw_end": null
+      },
+      "camera": {
+        "from_scale": 1.0,
+        "to_scale": 1.15,
+        "target_box_id": "ev-no-website",
+        "ease": "spring"
+      }
+    },
+    {
+      "beat": "review_compare",
+      "visual": "Side by side: review counts",
+      "start": 80.0,
+      "end": 92.0,
+      "sentence_ids": [
+        "s06"
+      ],
+      "source": {
+        "kind": "plate",
+        "ref": "shot-prospect-reviews-crop",
+        "raw_start": null,
+        "raw_end": null
+      },
+      "camera": null
+    },
+    {
+      "beat": "cta",
+      "visual": "Summary then CTA card",
+      "start": 92.0,
+      "end": 100.0,
+      "sentence_ids": [
+        "s07"
+      ],
+      "source": {
+        "kind": "composed",
+        "ref": "cta",
+        "raw_start": null,
+        "raw_end": null
+      },
+      "camera": null
+    }
+  ],
+  "cues": [
+    {
+      "sentence_id": "s02",
+      "start_word": "these",
+      "end_word": "first",
+      "phrase": "these are the businesses shown first",
+      "cue_start": 10.0,
+      "cue_end": 13.0,
+      "attention_device": "spotlight",
+      "evidence_id": "ev-pack-abovefold",
+      "display_label": "First results shown",
+      "focus_box": null,
+      "anchor_method": "phrase_exact",
+      "animate_in_ms": 220,
+      "highlight_duration_ms": 3000
+    },
+    {
+      "sentence_id": "s04",
+      "start_word": "a",
+      "end_word": "button",
+      "phrase": "a website button",
+      "cue_start": 46.0,
+      "cue_end": 49.0,
+      "attention_device": "marker_circle",
+      "evidence_id": "ev-competitor-website",
+      "display_label": "Website button present",
+      "focus_box": {
+        "x": 420.0,
+        "y": 300.0,
+        "width": 180.0,
+        "height": 56.0,
+        "scroll_offset_css_px": 0.0,
+        "capture_viewport": {
+          "width": 1512,
+          "height": 858
+        },
+        "device_scale_factor": 2
+      },
+      "anchor_method": "phrase_exact",
+      "animate_in_ms": 260,
+      "highlight_duration_ms": 3000
+    },
+    {
+      "sentence_id": "s05",
+      "start_word": "that",
+      "end_word": "there",
+      "phrase": "that button isn't there",
+      "cue_start": 68.0,
+      "cue_end": 71.5,
+      "attention_device": "marker_circle",
+      "evidence_id": "ev-no-website",
+      "display_label": "No website row on the profile",
+      "focus_box": {
+        "x": 380.0,
+        "y": 420.0,
+        "width": 300.0,
+        "height": 64.0,
+        "scroll_offset_css_px": 0.0,
+        "capture_viewport": {
+          "width": 1512,
+          "height": 858
+        },
+        "device_scale_factor": 2
+      },
+      "anchor_method": "phrase_exact",
+      "animate_in_ms": 260,
+      "highlight_duration_ms": 3500
+    },
+    {
+      "sentence_id": "s06",
+      "start_word": "thirty-two",
+      "end_word": "fifty-four",
+      "phrase": "thirty-two against five hundred and fifty-four",
+      "cue_start": 83.0,
+      "cue_end": 88.0,
+      "attention_device": "count_up",
+      "evidence_id": "ev-review-counts",
+      "display_label": "Review counts compared",
+      "focus_box": null,
+      "anchor_method": "phrase_exact",
+      "animate_in_ms": 250,
+      "highlight_duration_ms": 5000
+    }
+  ],
+  "captions": [
+    {
+      "sentence_id": "s01",
+      "text": "Look at what a customer sees before they ever call you.",
+      "start": 0.2,
+      "end": 4.0,
+      "lines": 2,
+      "position": "lower_third"
+    },
+    {
+      "sentence_id": "s02",
+      "text": "These are the businesses Google showed me first.",
+      "start": 8.5,
+      "end": 13.0,
+      "lines": 1,
+      "position": "lower_third"
+    },
+    {
+      "sentence_id": "s05",
+      "text": "On your profile, that button isn't there.",
+      "start": 67.0,
+      "end": 71.5,
+      "lines": 1,
+      "position": "upper_third"
+    }
+  ],
+  "narration": {
+    "template_version": "v5.0.0",
+    "linted": true,
+    "sentences": [
+      {
+        "id": "s01",
+        "text": "Look at what a customer sees before they ever call you.",
+        "evidence_ids": [
+          "ev-pack-abovefold"
+        ],
+        "claim_type": "direct_observation",
+        "order_sensitive": false
+      },
+      {
+        "id": "s02",
+        "text": "These are the businesses Google showed me first.",
+        "evidence_ids": [
+          "ev-pack-abovefold"
+        ],
+        "claim_type": "direct_observation",
+        "order_sensitive": true
+      },
+      {
+        "id": "s03",
+        "text": "I went through sixty results and yours is not in them.",
+        "evidence_ids": [
+          "ev-target-absent"
+        ],
+        "claim_type": "direct_observation",
+        "order_sensitive": true
+      },
+      {
+        "id": "s04",
+        "text": "This profile has a website button and a booking link.",
+        "evidence_ids": [
+          "ev-competitor-website"
+        ],
+        "claim_type": "direct_observation",
+        "order_sensitive": false
+      },
+      {
+        "id": "s05",
+        "text": "On your profile, that button is not there.",
+        "evidence_ids": [
+          "ev-no-website"
+        ],
+        "claim_type": "direct_observation",
+        "order_sensitive": false
+      },
+      {
+        "id": "s06",
+        "text": "Your profile shows thirty-two reviews against five hundred and fifty-four.",
+        "evidence_ids": [
+          "ev-review-counts"
+        ],
+        "claim_type": "comparison",
+        "order_sensitive": false
+      },
+      {
+        "id": "s07",
+        "text": "Run the search yourself, and if you are comfortable with it, ignore this.",
+        "evidence_ids": [
+          "ev-target-absent"
+        ],
+        "claim_type": "cta",
+        "order_sensitive": false
+      }
+    ]
+  },
+  "evidence_register": [
+    {
+      "id": "ev-pack-abovefold",
+      "kind": "search_result_order",
+      "source_url": "https://www.google.com/search?q=roofing",
+      "captured_at": "2026-08-01T22:15:00+00:00",
+      "session_class": "signed_out_us",
+      "summary": "First visible local results in displayed order.",
+      "screenshot_ids": [
+        "shot-pack"
+      ],
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "ev-target-absent",
+      "kind": "target_absence",
+      "source_url": "https://www.google.com/localservices",
+      "captured_at": "2026-08-01T22:15:00+00:00",
+      "session_class": "signed_out_us",
+      "summary": "Target absent from 60 captured organic results.",
+      "screenshot_ids": [
+        "shot-pack"
+      ],
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "ev-competitor-website",
+      "kind": "competitor_profile",
+      "source_url": "https://maps.google.com/?cid=2",
+      "captured_at": "2026-08-01T22:15:00+00:00",
+      "session_class": "signed_out_us",
+      "summary": "Competitor profile shows a Website button and a booking link.",
+      "screenshot_ids": [
+        "shot-pack"
+      ],
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "ev-no-website",
+      "kind": "profile_field",
+      "source_url": "https://maps.google.com/?cid=1",
+      "captured_at": "2026-08-01T22:15:00+00:00",
+      "session_class": "signed_out_us",
+      "summary": "No authority row on the prospect profile; websiteLinkCount 0.",
+      "screenshot_ids": [
+        "shot-prospect-profile"
+      ],
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "ev-review-counts",
+      "kind": "review_sample",
+      "source_url": "https://maps.google.com/?cid=1",
+      "captured_at": "2026-08-01T22:15:00+00:00",
+      "session_class": "signed_out_us",
+      "summary": "Prospect 32 reviews; competitor 554.",
+      "screenshot_ids": [
+        "shot-prospect-reviews-crop"
+      ],
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "issues": [
+    {
+      "type": "search_visibility",
+      "severity": "high",
+      "customer_impact": "A customer scrolling the local results does not reach this business.",
+      "evidence_ids": [
+        "ev-target-absent"
+      ]
+    },
+    {
+      "type": "no_website_linked",
+      "severity": "high",
+      "customer_impact": "A customer who wants details cannot open a site from the profile.",
+      "evidence_ids": [
+        "ev-no-website"
+      ]
+    },
+    {
+      "type": "low_review_volume",
+      "severity": "medium",
+      "customer_impact": "Less visible social proof than the business shown earlier.",
+      "evidence_ids": [
+        "ev-review-counts"
+      ]
+    }
+  ],
+  "competitor": {
+    "name": "Fixture Gold Roofing",
+    "organic_position": 3,
+    "profile_url": "https://maps.google.com/?cid=2",
+    "website_url": "https://example.com",
+    "rating": 4.8,
+    "review_count": 554,
+    "selection_reason": "Same trade and city, ranked above the target, working site.",
+    "comparability": {
+      "ranked_above_target": true,
+      "same_trade_category": true,
+      "service_area_overlaps": true,
+      "not_directory_or_marketplace": true,
+      "website_http_200_twice": true,
+      "probe_log": [
+        "200 @ 22:00:00Z",
+        "200 @ 22:01:30Z"
+      ]
+    },
+    "evidence_ids": [
+      "ev-competitor-website"
+    ]
+  },
+  "comparison": {
+    "rows": [
+      {
+        "field": "review_count",
+        "label": "Reviews",
+        "left": 554,
+        "right": 32,
+        "right_is_weaker": true,
+        "count_up": true,
+        "evidence_ids": [
+          "ev-review-counts"
+        ]
+      },
+      {
+        "field": "rating",
+        "label": "Rating",
+        "left": "4.8",
+        "right": "4.7",
+        "right_is_weaker": false,
+        "count_up": false,
+        "evidence_ids": [
+          "ev-review-counts"
+        ]
+      },
+      {
+        "field": "website_button",
+        "label": "Website button",
+        "left": "Present",
+        "right": "Not present",
+        "right_is_weaker": true,
+        "count_up": false,
+        "evidence_ids": [
+          "ev-no-website",
+          "ev-competitor-website"
+        ]
+      }
+    ]
+  },
+  "cta": {
+    "url": "https://cal.com/flowaudit/audit",
+    "visible_from": 92.0,
+    "visible_to": 100.0,
+    "lines": [
+      "Run the search yourself.",
+      "Comfortable with what you see? Ignore this.",
+      "Not comfortable? Book 10 minutes."
+    ]
+  },
+  "audio": {
+    "voice_master": "voice-master.wav",
+    "narration_stem": "narration-stem.wav",
+    "word_timestamps": "word-timestamps.json",
+    "section_alignments": "section-alignments.json",
+    "bed": {
+      "path": "audio/bed.wav",
+      "gain_db": -30.0,
+      "generated": true
+    },
+    "sfx": [
+      {
+        "at": 6.4,
+        "kind": "click",
+        "path": "audio/click.wav",
+        "gain_db": -18.0
+      },
+      {
+        "at": 42.2,
+        "kind": "whoosh",
+        "path": "audio/whoosh.wav",
+        "gain_db": -20.0
+      }
+    ]
+  },
+  "motion_grammar": {
+    "max_zoom": 1.35,
+    "one_device_at_a_time": true,
+    "allowed_transitions": [
+      "crossfade",
+      "cut"
+    ]
+  }
+}
