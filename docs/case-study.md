@@ -21,7 +21,7 @@ The public demo is a real V5 pilot run against public Google listings. It is use
 
 ## What was captured
 
-One signed-out session on a fresh profile, with US egress verified before the run. The search was submitted once; the results were paged six times. The target business was not in the 58 unique organic results. The competitor appeared above the target, carried a working website control, and had 371 reviews against the target's 32.
+One signed-out session on a fresh profile, with US egress verified before the run. The search was submitted once; the results were paged six times. The target business was not in the 58 unique organic results. The competitor appeared at organic position 3, carried a working website control, and had 371 reviews against the target's 32.
 
 The recording is authoritative. The manifest's beats and cues are expressed in raw recording seconds and resolved through the same timebase the narration uses. Every ordering, ranking and absence claim binds to the signed-out US capture. The signed-in reads are confined to review counts and ratings, which are not order-sensitive.
 
@@ -38,7 +38,7 @@ The pilot's own review was not a rubber stamp.
 
 - It is one pilot, not a statistical claim about the product.
 - The newer reusable capture path accepts a per-run brief. Its components have tests, but an end-to-end live run of that newer path is not established.
-- The reel never puts the competitor's organic position on screen. The rank is real and evidenced, but the row sat below the fold at the moment of capture. The spoken line is the softer “I opened one near the top”, which the footage supports.
+- The reel never shows the competitor's search-result row. The rank is real and evidenced, and the comparison card labels it as organic position 3; but the row itself sat below the fold at the moment of capture. The spoken line is the softer “I opened one near the top”, which the footage supports.
 - Two beats hold real screenshots with a slow push rather than footage, because their narration runs longer than the footage of them.
 - The independent reviewer's strongest objection was that one locked-template line turns the verified “no website control” finding into an unproven customer-friction narrative. That is a template decision, not a per-run one, and it is the next content change rather than a code change.
 

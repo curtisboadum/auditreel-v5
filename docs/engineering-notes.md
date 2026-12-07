@@ -28,7 +28,8 @@ The original check treated a frame as black when its mean luma was below 12. Lim
 
 The working rule is both conditions: the frame must be dark **and** contain no bright pixels. A dark card with white text is not a black frame. A black rectangle with nothing in it is.
 
-Pinned by the black-frame checks in `src/auditreel/qa_v5.py`.
+Pinned by `tests/test_mix.py` and the `no_black_frames` check in
+`src/auditreel/qa_v5.py`.
 
 ## The typing plan that swallowed a space
 

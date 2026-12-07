@@ -1,6 +1,6 @@
 # Demo
 
-The 104-second V5 pilot is on the [demo release](https://github.com/curtisboadum/auditreel-v5/releases/tag/demo-v5). The GIF on the README is a silent five-cut loop from the same master.
+The 104-second V5 pilot is on the [demo release](https://github.com/curtisboadum/auditreel-v5/releases/tag/demo-v5). The GIF on the README is a silent title card plus five source windows from the same master.
 
 ![AuditReel demo](assets/demo.gif)
 

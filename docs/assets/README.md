@@ -17,8 +17,8 @@ Release encodes (not committed; upload to the `demo-v5` release):
 | `auditreel-v5-demo.mp4` | 1920×1080, 30 fps, 103.6 s, 22.0 MB |
 | `auditreel-v5-demo-720p.mp4` | 1280×720, 30 fps, 103.6 s, 10.9 MB |
 
-The GIF is a five-cut loop: search, competitor website highlight, prospect “Add
-website”, comparison card, CTA. The full video carries the voiceover.
+The GIF is a title card plus five source windows: search, competitor website highlight,
+prospect “Add website”, comparison card, CTA. The full video carries the voiceover.
 
 The FlowAudit mark and the demo video are brand assets. They are not licensed for reuse;
 see [../../LICENSE](../../LICENSE).
