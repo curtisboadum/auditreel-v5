@@ -23,12 +23,9 @@ import argparse
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from auditreel import tts
+from auditreel.narration import tts
 from auditreel.narration.compose import (
     load_templates,
     recency_sentence,

@@ -11,10 +11,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from auditreel import (
-    browser_performance, campaign, capture_browser, capture_cli, maps_health,
-    places_ui, preflight, recorder,
-)
+from auditreel.capture import browser as capture_browser
+from auditreel.capture import recorder as capture_recorder
+from auditreel.capture import session as capture_session
+from auditreel.capture import window_recorder as recorder
 
 
 def _runtime(binary_path="/tmp/patchright-chromium", *, channel="bundled",
@@ -263,10 +263,13 @@ def test_runtime_manifest_v2_hashes_recording(tmp_path):
     assert value["recording_sha256"] == hashlib.sha256(b"video").hexdigest()
 
 
-def test_production_capture_modules_have_no_direct_patchright_launcher():
-    for module in (
-        browser_performance, campaign, capture_cli, maps_health, places_ui, preflight,
-    ):
+def test_capture_orchestration_does_not_launch_patchright():
+    """The browser adapter is the only place that may open a browser.
+
+    Keeping the launcher in one module is what lets the runtime provenance,
+    signed-out policy and recording metadata be enforced before a page exists.
+    """
+    for module in (capture_recorder, capture_session):
         source = inspect.getsource(module)
         assert "from patchright" not in source
         assert ".chromium.launch" not in source

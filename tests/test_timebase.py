@@ -17,7 +17,6 @@ from pathlib import Path
 import pytest
 
 from auditreel.capture.timebase import (
-    Flash,
     Timebase,
     TimebaseUnresolved,
     apply_offset,

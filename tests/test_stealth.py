@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from auditreel import stealth
+from auditreel.capture import stealth
 
 _MAPS_PARSE = Path("state/maps_parse.py")
 

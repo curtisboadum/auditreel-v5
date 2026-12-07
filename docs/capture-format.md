@@ -10,7 +10,7 @@ refuses. It never guesses a missing value.
 ## Rules the format enforces
 
 - **Narration is not written here.** You supply typed *slots*; the locked templates in
-  `auditreel/narration/templates/v5.yaml` supply the words. A slot you cannot fill drops
+  `src/auditreel/narration/templates/v5.yaml` supply the words. A slot you cannot fill drops
   its whole sentence rather than softening it.
 - **`website_state_enum` and `recency_verdict` are enums, not prose.** They map to fixed,
   SOP-approved phrasings. This is what stops "there's no website linked on your profile"

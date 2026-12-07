@@ -10,7 +10,7 @@ import shutil
 
 import pytest
 
-from auditreel import tts
+from auditreel.narration import tts
 
 HAVE_SAY = shutil.which("say") is not None and shutil.which("afconvert") is not None
 

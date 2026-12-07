@@ -6,10 +6,10 @@
   "description": "Deterministic Remotion renderer for AuditReel. Driven entirely by video-manifest.v5.json.",
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "lint:manifest": "node --experimental-strip-types src/lib/manifestLintCli.ts",
-    "render": "remotion render src/index.ts AuditReel",
-    "still": "remotion still src/index.ts AuditReel",
-    "gen:schema": "node --experimental-strip-types scripts/genSchema.ts"
+    "render": "node scripts/render.ts",
+    "validate": "node scripts/validate-cli.ts",
+    "test": "node --test 'test/*.test.ts'",
+    "gen:types": "./scripts/gen-types.sh"
   },
   "dependencies": {
     "@remotion/captions": "4.0.448",

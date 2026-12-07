@@ -22,6 +22,6 @@ without presenting it as live evidence. Use the manifest validator before render
    anything shareable. Do not bypass a platform challenge or use replayed evidence for
    live ranking claims. Passing automated checks is not permission to send.
 
-See the [runbook](../skills/auditreel-video/SKILL.md) and
-[capture schema guide](capture-format.md). Actual run directories, access keys,
-test recordings, device profiles and lead stores are not included.
+See the [runbook](runbook.md) and [capture schema guide](capture-format.md). Actual run
+directories, access keys, test recordings, device profiles and lead stores are not
+included.

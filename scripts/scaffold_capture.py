@@ -17,14 +17,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from auditreel import scaffold
 from auditreel.capture import brief as brief_mod
-from auditreel.capture import recorder
+from auditreel.capture import recorder, scaffold
 
 VOICE = {"provider": "fish_audio", "voice_id": "11111111111111111111111111111111",
          "model": "s2.1-pro-free", "speed": 0.83, "approx_timestamps": False,

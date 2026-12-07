@@ -11,12 +11,10 @@
 
 from __future__ import annotations
 
-import json
-
 import pytest
 
 from auditreel.capture.brief import Brief, Party
-from auditreel.scaffold import (
+from auditreel.capture.scaffold import (
     ScaffoldError,
     beat_sources,
     caption_positions,

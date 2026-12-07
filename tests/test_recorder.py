@@ -8,7 +8,7 @@ import shutil
 
 import pytest
 
-from auditreel import recorder
+from auditreel.capture import window_recorder as recorder
 
 
 def test_frames_to_concat_uses_interframe_durations(tmp_path):

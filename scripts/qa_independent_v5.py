@@ -23,18 +23,30 @@ import argparse
 import json
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
 from auditreel.capture import hygiene
-from auditreel.qa import build_codex_qa_command
 
 REPO = Path(__file__).resolve().parents[1]
 SCHEMA = REPO / "config" / "qa-schema.json"
 
 KEYFRAMES = 8
+
+
+def build_codex_qa_command(artifact_dir: str, schema_path: str, output_path: str,
+                           images: list[str]) -> list[str]:
+    """The command that hands the hygiene-checked bundle to the independent reviewer."""
+    command = [
+        "codex", "exec", "-m", "gpt-5.6-sol",
+        "-c", 'model_reasoning_effort="high"',
+        "--sandbox", "read-only", "--ephemeral", "--skip-git-repo-check",
+        "-C", artifact_dir, "--output-schema", schema_path,
+        "--output-last-message", output_path,
+    ]
+    for image in images:
+        command.extend(["--image", image])
+    command.append("-")
+    return command
 
 
 def key_frames(video: Path, out_dir: Path, duration_s: float, count: int = KEYFRAMES) -> list[Path]:

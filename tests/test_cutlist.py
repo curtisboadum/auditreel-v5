@@ -30,8 +30,24 @@ from auditreel.finish.cutlist import (
     write_report,
 )
 
+
+def _auto_editor_works() -> bool:
+    """`which` is not enough: a broken Homebrew binary still resolves but exits on a
+    missing dylib before it can read a clip. Probe the binary we are about to trust."""
+    executable = shutil.which("auto-editor")
+    if executable is None:
+        return False
+    try:
+        proc = subprocess.run(
+            [executable, "--version"], capture_output=True, text=True, timeout=10,
+        )
+        return proc.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 needs_auto_editor = pytest.mark.skipif(
-    shutil.which("auto-editor") is None, reason="auto-editor missing"
+    not _auto_editor_works(), reason="auto-editor unavailable or broken"
 )
 
 TB = 30
