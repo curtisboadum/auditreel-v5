@@ -8,7 +8,7 @@
 
 **Evidence-led video audits for local businesses.** AuditReel captures a fresh, signed-out Google Search and Maps session, binds every spoken claim to an artifact from that session, renders a 95–110 second audit with Remotion, and stops for human approval instead of treating a green test suite as permission to send.
 
-[Watch the 104-second demo on YouTube](https://youtu.be/W4a0Y8dQwcE) · [Download the MP4](https://github.com/curtisboadum/auditreel-v5/releases/tag/demo-v5) · [Case study](docs/case-study.md) · [Architecture](docs/architecture.md) · [Runbook](docs/runbook.md)
+[Watch the 104-second demo](https://curtisboadum.github.io/auditreel-v5/) · [Download the MP4](https://github.com/curtisboadum/auditreel-v5/releases/tag/demo-v5) · [Case study](docs/case-study.md) · [Architecture](docs/architecture.md) · [Runbook](docs/runbook.md)
 
 ![AuditReel demo](docs/assets/demo.gif)
 
@@ -108,7 +108,7 @@ A CAPTCHA is a hard stop. Live capture, voice synthesis and independent review a
 
 ## The demo run
 
-The [104-second demo on YouTube](https://youtu.be/W4a0Y8dQwcE) is a real V5 pilot against public Google listings; the [demo release](https://github.com/curtisboadum/auditreel-v5/releases/tag/demo-v5) has the downloadable MP4s.
+The [104-second demo](https://curtisboadum.github.io/auditreel-v5/) is a real V5 pilot against public Google listings; the [demo release](https://github.com/curtisboadum/auditreel-v5/releases/tag/demo-v5) has the downloadable MP4s.
 
 | | |
 |---|---|

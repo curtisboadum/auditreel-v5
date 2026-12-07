@@ -60,4 +60,4 @@ The pilot's own review was not a rubber stamp.
 
 ## Watch it
 
-[The 104-second demo on YouTube](https://youtu.be/W4a0Y8dQwcE) · [Download the MP4](https://github.com/curtisboadum/auditreel-v5/releases/tag/demo-v5) · [Demo notes](demo.md) · [Runbook](runbook.md)
+[The 104-second demo](https://curtisboadum.github.io/auditreel-v5/) · [Download the MP4](https://github.com/curtisboadum/auditreel-v5/releases/tag/demo-v5) · [Demo notes](demo.md) · [Runbook](runbook.md)

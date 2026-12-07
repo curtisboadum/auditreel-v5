@@ -38,3 +38,6 @@ docs/assets/.build/
 *.webm
 *.wav
 *.opus
+
+# The public Pages player streams this one file on purpose.
+!docs/assets/auditreel-v5-demo.mp4
