@@ -1,10 +1,10 @@
 # Demo
 
-The 104-second V5 pilot is on the [demo release](https://github.com/curtisboadum/auditreel-v5/releases/tag/demo-v5). The GIF on the README is a silent title card plus five source windows from the same master.
+The 104-second V5 pilot is on [YouTube](https://youtu.be/W4a0Y8dQwcE) and the [demo release](https://github.com/curtisboadum/auditreel-v5/releases/tag/demo-v5) (downloadable MP4s). The GIF on the README is a silent title card plus five source windows from the same master.
 
 ![AuditReel demo](assets/demo.gif)
 
-[![AuditReel poster](assets/poster.jpg)](https://github.com/curtisboadum/auditreel-v5/releases/tag/demo-v5)
+[![AuditReel poster](assets/poster.jpg)](https://youtu.be/W4a0Y8dQwcE)
 
 ## What to look for
 
