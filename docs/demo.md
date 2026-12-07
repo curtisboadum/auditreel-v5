@@ -4,6 +4,8 @@ The 104-second V5 pilot is on the [demo release](https://github.com/curtisboadum
 
 ![AuditReel demo](assets/demo.gif)
 
+[![AuditReel poster](assets/poster.jpg)](https://github.com/curtisboadum/auditreel-v5/releases/tag/demo-v5)
+
 ## What to look for
 
 | Time | Beat | What it demonstrates |
