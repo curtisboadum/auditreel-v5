@@ -326,6 +326,11 @@ _FONT_CANDIDATES = (
     "/System/Library/Fonts/SFNS.ttf",
     "/System/Library/Fonts/HelveticaNeue.ttc",
     "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+    # Linux/CI fallbacks. A real outline font keeps karaoke text legible and
+    # testable; the built-in bitmap fallback has no solid glyph interiors.
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
 )
 
 

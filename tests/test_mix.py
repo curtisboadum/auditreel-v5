@@ -193,18 +193,39 @@ def test_poster_and_contact_sheet_are_written(tmp_path):
     assert contact_sheet(clip, tmp_path / "sheet.jpg", 6.0).stat().st_size > 0
 
 
+def _test_font(size: int = 34):
+    """A real outline font when the machine has one, otherwise Pillow's default.
+
+    The test is about bright text on a dark card, not about a specific typeface;
+    hard-coding a macOS font path made the suite fail on Linux for no product reason.
+    """
+    from PIL import ImageFont
+
+    for candidate in (
+        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    ):
+        if Path(candidate).exists():
+            return ImageFont.truetype(candidate, size)
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:  # Pillow before the size argument existed
+        return ImageFont.load_default()
+
+
 @needs_ffmpeg
 def test_a_dark_brand_card_is_not_mistaken_for_a_black_frame(tmp_path):
     """The CTA card sits on #0E1116 (mean luma ~17) with bright accent text. Testing
     mean luma alone condemns every CTA frame in the reel, which is exactly what an
     earlier version of this check did."""
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageDraw
 
     frames = tmp_path / "frames"
     frames.mkdir()
     card = Image.new("RGB", (640, 360), (14, 17, 22))
     draw = ImageDraw.Draw(card)
-    font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial Bold.ttf", 34)
+    font = _test_font()
     draw.text((40, 150), "cal.com/flowaudit/audit", fill=(55, 208, 166), font=font)
     for i in range(1, 61):
         card.save(frames / f"f{i:04d}.png")

@@ -21,4 +21,4 @@ The GIF is a five-cut loop: search, competitor website highlight, prospect “Ad
 website”, comparison card, CTA. The full video carries the voiceover.
 
 The FlowAudit mark and the demo video are brand assets. They are not licensed for reuse;
-see [../LICENSE](../LICENSE).
+see [../../LICENSE](../../LICENSE).
