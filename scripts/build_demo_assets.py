@@ -70,6 +70,27 @@ CROP_TIME = 79.5
 # Crop box is expressed on a 960x540 frame and scaled to the real frame size.
 CROP_BOX_960 = (45, 120, 915, 420)
 
+# Public-demo redactions. The owner approved the business names; the phone numbers
+# and street addresses in the profile panels are still private contact data. Each
+# box is (x, y, width, height, start, end) on the 1920x1080 master. The website
+# link and the "Add website" row stay outside these boxes because they are the
+# evidence the reel is about.
+REDACTIONS = (
+    (140, 420, 420, 60, 38.75, 55.26),   # Schick: street address
+    (140, 585, 390, 95, 38.75, 55.26),   # Schick: phone + plus code
+    (140, 465, 420, 55, 55.26, 74.92),   # Garcia: street address
+    (140, 555, 390, 100, 55.26, 74.92),  # Garcia: phone + plus code
+)
+
+
+def redaction_filter() -> str:
+    """A chain of solid boxes, active only over the profile beats."""
+    return ",".join(
+        f"drawbox=x={x}:y={y}:w={w}:h={h}:color=0x0E1116@1:t=fill:"
+        f"enable='between(t,{start:g},{end:g})'"
+        for x, y, w, h, start, end in REDACTIONS
+    )
+
 
 # --------------------------------------------------------------------------
 # Small helpers
@@ -263,12 +284,15 @@ def make_title_card(types: Type, logo_path: Path, out: Path) -> None:
 
 
 def make_gif(source: Path, title: Path, out: Path) -> None:
+    count = len(SEGMENTS)
     parts = [
         "[0:v]scale=720:405:flags=lanczos,setsar=1,format=rgb24[t]",
+        f"[1:v]{redaction_filter()},split={count}"
+        + "".join(f"[r{i}]" for i in range(1, count + 1)),
     ]
     for i, (start, end, _label) in enumerate(SEGMENTS, start=1):
         parts.append(
-            f"[1:v]trim=start={start:g}:end={end:g},setpts=PTS-STARTPTS,fps={GIF_FPS},"
+            f"[r{i}]trim=start={start:g}:end={end:g},setpts=PTS-STARTPTS,fps={GIF_FPS},"
             f"scale={GIF_WIDTH}:-1:flags=lanczos,setsar=1[s{i}]"
         )
     seq = "[t]" + "".join(f"[s{i}]" for i in range(1, len(SEGMENTS) + 1))
@@ -364,6 +388,7 @@ def make_mp4s(source: Path, out_dir: Path) -> tuple[Path, Path]:
     run([
         "ffmpeg", "-v", "error", "-stats", "-y", "-i", str(source),
         "-map", "0:v:0", "-map", "0:a:0",
+        "-vf", redaction_filter(),
         "-c:v", "libx264", "-crf", "22", "-preset", "slow",
         "-maxrate", "2800k", "-bufsize", "5600k",
         "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.1",
@@ -376,7 +401,7 @@ def make_mp4s(source: Path, out_dir: Path) -> tuple[Path, Path]:
     run([
         "ffmpeg", "-v", "error", "-stats", "-y", "-i", str(source),
         "-map", "0:v:0", "-map", "0:a:0",
-        "-vf", "scale=1280:720:flags=lanczos",
+        "-vf", f"{redaction_filter()},scale=1280:720:flags=lanczos",
         "-c:v", "libx264", "-crf", "23", "-preset", "slow",
         "-maxrate", "1350k", "-bufsize", "2700k",
         "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "3.1",

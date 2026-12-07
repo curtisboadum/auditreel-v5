@@ -28,7 +28,7 @@
 
 **Attention is a runtime constraint, not a style note.** `AttentionGuard` throws when two attention devices overlap in time. `assertBoxOnScreen()` throws when a camera move pushes a highlight off its own evidence. The rules are tests, not comments.
 
-**The renderer is a pure function.** `renderer/scripts/render.ts` validates the schema, runs the invariant lint, bundles, then encodes. No component decides a claim. A re-render cannot quietly change what the video says.
+**The renderer is a pure function.** `renderer/scripts/render.ts` validates the schema, runs the renderer lint, bundles, then encodes. The evidence and session invariants run in Python when the manifest is built and gated. No component decides a claim. A re-render cannot quietly change what the video says.
 
 **Two languages, one contract.** `schema/video-manifest.v5.json` is the single source of truth. Python validates it with `jsonschema`; TypeScript validates the same file with Ajv. `tests/test_schema_contract.py` asserts both agree on every fixture, including the invalid ones.
 
@@ -120,7 +120,7 @@ The [104-second demo](https://github.com/curtisboadum/auditreel-v5/releases/tag/
 | Voice | Fish Audio, real word timestamps, WER 1.8% |
 | Mastering | −15.90 LUFS integrated, −1.42 dBTP peak |
 
-This is a pilot, not a client deliverable. It was not sent to the business. The names are shown because the audit is only credible if you can see the session it came from; the claims are scoped to what that session recorded. See the [case study](docs/case-study.md) for what the gates caught and what the demo does not prove.
+This is a pilot, not a client deliverable. It was not sent to the business. The names are shown because the audit is only credible if you can see the session it came from; the claims are scoped to what that session recorded. Phone numbers and street addresses are redacted in the public media; the website link and the “Add website” row stay visible because they are the evidence. See the [case study](docs/case-study.md) for what the gates caught and what the demo does not prove.
 
 ## Repository map
 

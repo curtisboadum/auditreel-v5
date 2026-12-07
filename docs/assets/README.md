@@ -5,7 +5,7 @@ master and the release MP4s are not committed.
 
 | File | Purpose | Metadata |
 |---|---|---|
-| `demo.gif` | README loop | 720×405, 12 fps, 17.5 s, 7.4 MB |
+| `demo.gif` | README loop | 720×405, 12 fps, 17.5 s, 7.9 MB |
 | `poster.jpg` | Poster / release image | 1920×1080, 159 KB |
 | `social-preview.png` | GitHub social card | 1280×640, 113 KB |
 | `flowaudit-logo.png` | Brand mark used by the poster and GIF title card | 720×170, transparent |
@@ -19,6 +19,10 @@ Release encodes (not committed; upload to the `demo-v5` release):
 
 The GIF is a title card plus five source windows: search, competitor website highlight,
 prospect “Add website”, comparison card, CTA. The full video carries the voiceover.
+
+The profile panels are redacted over the phone number and street address rows. The
+website link and the “Add website” row are deliberately left visible: they are the
+evidence the reel is about.
 
 The FlowAudit mark and the demo video are brand assets. They are not licensed for reuse;
 see [../../LICENSE](../../LICENSE).

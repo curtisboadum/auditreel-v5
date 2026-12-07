@@ -22,7 +22,7 @@ The full video has the voiceover. The GIF is silent by design; it is meant to sh
 
 ## Disclaimer
 
-This is a pilot run against public Google listings. It was not sent to the business and is not a client deliverable. The names are shown because the audit is only credible if you can see the session it came from. The claims are scoped to what that session recorded. See the [case study](case-study.md) for what the gates caught and what the demo does not prove.
+This is a pilot run against public Google listings. It was not sent to the business and is not a client deliverable. The names are shown because the audit is only credible if you can see the session it came from. The claims are scoped to what that session recorded. Phone numbers and street addresses in the profile panels are redacted in the public media; the website link and the “Add website” row stay visible because they are the evidence. See the [case study](case-study.md) for what the gates caught and what the demo does not prove.
 
 ## How the assets are made
 

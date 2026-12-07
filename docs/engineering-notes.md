@@ -45,7 +45,7 @@ The manifest is read by Python (build, invariants, QA) and TypeScript (renderer 
 
 ## A gate that cannot run is a failure
 
-A QA step that silently skips because a binary is missing is worse than a red check: it looks green. The finishing stage treats an unavailable probe as a failure, and the test suite skips only the environment-dependent smoke tests, with an explicit marker and an environment variable.
+A QA step that silently skips because a binary is missing is worse than a red check: it looks green. The finishing stage treats an unavailable probe as a failure. The test suite skips environment-dependent tests explicitly (smoke, a missing `auto-editor`, macOS-only paths), never by silently passing.
 
 This is also why the capture loop has an attempt ceiling, a no-progress detector and a daily cap. A retry loop that cannot tell “the page was slow” from “the take is unusable” is not a retry loop; it is a way to burn a day.
 

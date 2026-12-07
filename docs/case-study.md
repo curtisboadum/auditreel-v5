@@ -21,7 +21,7 @@ The public demo is a real V5 pilot run against public Google listings. It is use
 
 ## What was captured
 
-One signed-out session on a fresh profile, with US egress verified before the run. The search was submitted once; the results were paged six times. The target business was not in the 58 unique organic results. The competitor appeared at organic position 3, carried a working website control, and had 371 reviews against the target's 32.
+One signed-out session on a fresh profile. The egress record is US/Florida (AS141039 PacketHub), stamped at `18:44:31Z`; the capture is stamped at `18:26:57Z`. The runbook requires preflight before a take, so this pilot's ordering is a gap to tighten on the next live run, not a claim that the check happened first. The search was submitted once; the results were paged six times. The target business was not in the 58 unique organic results. The competitor appeared at organic position 3, carried a working website control, and had 371 reviews against the target's 32.
 
 The recording is authoritative. The manifest's beats and cues are expressed in raw recording seconds and resolved through the same timebase the narration uses. Every ordering, ranking and absence claim binds to the signed-out US capture. The signed-in reads are confined to review counts and ratings, which are not order-sensitive.
 
@@ -44,10 +44,11 @@ The pilot's own review was not a rubber stamp.
 
 ## What I would tighten next
 
-1. **b05 template.** Drop the “phone number is the whole path” line and the universal claim about people who say they know how Google ordered the results. The verified finding — no website control on the profile — is stronger without them.
-2. **Review dates.** Collect them in the capture so the recency note can be said when it favours the prospect, instead of being dropped as `inconclusive`.
-3. **Rank visibility.** Scroll the competitor row into view and record its box, so the rank can be shown rather than asserted.
-4. **Cropped screenshot evidence.** Add a crop record so the advisory becomes a real check rather than a known gap.
+1. **Preflight ordering.** Make the egress `verified_at` earlier than `captured_at` a hard build gate. The pilot's record is stamped after the capture; the runbook already says before, but the artifact should enforce it.
+2. **b05 template.** Drop the “phone number is the whole path” line and the universal claim about people who say they know how Google ordered the results. The verified finding — no website control on the profile — is stronger without them.
+3. **Review dates.** Collect them in the capture so the recency note can be said when it favours the prospect, instead of being dropped as `inconclusive`.
+4. **Rank visibility.** Scroll the competitor row into view and record its box, so the search result that establishes the rank can be shown, not only labelled on the comparison card.
+5. **Cropped screenshot evidence.** Add a crop record so the advisory becomes a real check rather than a known gap.
 
 ## Provenance
 

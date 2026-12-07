@@ -17,12 +17,15 @@ The run directory is also the Remotion `publicDir`, so `staticFile('screenshots/
 Each stage is cheaper than the next, so the failures that are easiest to cause are also caught fastest:
 
 1. **Schema** — `validateManifest.ts` reads `schema/video-manifest.v5.json`.
-2. **Invariants** — evidence ids resolve, session classes permit the claims, cues sit inside their beats.
-3. **Lint** — attention overlap, beat holes, CTA visibility, caption/evidence collisions and missing assets.
-4. **Bundle** — Remotion bundles the composition.
-5. **Encode** — H.264/AAC through Remotion's renderer.
+2. **Renderer lint** — `manifestLint.ts` checks attention overlap, beat holes, cue containment, CTA visibility, caption/evidence collisions and missing assets.
+3. **Bundle** — Remotion bundles the composition.
+4. **Encode** — H.264/AAC through Remotion's renderer.
 
 Nothing renders from a manifest that has not passed schema and lint.
+
+Evidence-id resolution and the session-class rules are enforced by the Python
+`manifest_schema.validate` path when the manifest is built and gated. `render.ts` trusts a
+manifest that has passed that path; it does not re-run the Python invariants.
 
 ## Guards
 

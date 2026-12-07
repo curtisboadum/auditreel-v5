@@ -18,7 +18,9 @@ without presenting it as live evidence. Use the manifest validator before render
    `AUDITREEL_FISH_VOICE_ID` with the ID of a voice you are authorised to use
    before running the scaffold and synthesis stages. The synthesis command refuses
    to call the provider without both settings.
-4. Review the exact capture evidence and the assembled manifest before generating
+4. Record the session hygiene in `out/<run>/hygiene.json` before scaffolding. The
+   scaffolder copies the recorded flags and refuses to invent a pass.
+5. Review the exact capture evidence and the assembled manifest before generating
    anything shareable. Do not bypass a platform challenge or use replayed evidence for
    live ranking claims. Passing automated checks is not permission to send.
 

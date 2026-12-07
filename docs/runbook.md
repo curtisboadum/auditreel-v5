@@ -85,10 +85,15 @@ What the capture records that you must not re-derive by hand:
 uv run python scripts/scaffold_capture.py --run-dir out/<run>
 ```
 
-`src/auditreel/capture/scaffold.py` reads the brief, the checkpoint and the resolved timebase and
-emits everything mechanical: screenshot records with real capture times, beat sources in
-raw recording seconds, cues with the boxes the capture measured, caption positions
-flipped out of the third their own evidence occupies.
+Before this step, write `out/<run>/hygiene.json` with the session's recorded
+ephemeral-profile, focus, autofill, chrome-mask, TCC-preflight and leak-scan results. The
+scaffolder copies them and refuses to invent a pass; a missing or false flag stops the
+scaffold. The session class and egress come from `preflight.json`, not from a default.
+
+`src/auditreel/capture/scaffold.py` reads the brief, the checkpoint, the preflight and the
+resolved timebase and emits everything mechanical: screenshot records with real capture
+times, beat sources in raw recording seconds, cues with the boxes the capture measured,
+caption positions flipped out of the third their own evidence occupies.
 
 **It never invents.** Where the capture came up short it names the field and stops.
 That is correct — a scaffolder that guesses produces output that looks authored.
