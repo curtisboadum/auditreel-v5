@@ -41,7 +41,8 @@ def test_newest_recording_is_the_one_verified(tmp_path):
     older, newer = tmp_path / "a.webm", tmp_path / "b.webm"
     older.write_bytes(b"x")
     newer.write_bytes(b"y")
-    import os, time
+    import os
+    import time
     os.utime(older, (time.time() - 500, time.time() - 500))
     assert take.newest_recording(tmp_path) == newer
 

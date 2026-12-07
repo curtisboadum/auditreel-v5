@@ -5,6 +5,7 @@
 """Shared test fixtures."""
 
 import json
+import os
 import sqlite3
 import time
 from pathlib import Path
@@ -48,6 +49,21 @@ def insert_lead(conn, entity_id, data):
         ),
     )
     conn.commit()
+
+
+def pytest_collection_modifyitems(config, items):
+    """Browser/render smoke tests are opt-in.
+
+    They need a real Chrome or Chromium install and a screen-recording permission;
+    a default `pytest` run should prove the deterministic pipeline, not fail because
+    the machine running it is not the capture machine.
+    """
+    if os.environ.get("AUDITREEL_SMOKE") == "1":
+        return
+    skip = pytest.mark.skip(reason="smoke test; set AUDITREEL_SMOKE=1 to run")
+    for item in items:
+        if "smoke" in item.keywords:
+            item.add_marker(skip)
 
 
 @pytest.fixture

@@ -1,5 +1,0 @@
-interface:
-  display_name: "AuditReel Video"
-  short_description: "Real Google evidence-to-video release chain"
-  brand_color: "#37D0A6"
-  default_prompt: "Use $auditreel-video to build one fail-closed Google evidence audit video."

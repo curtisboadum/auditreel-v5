@@ -21,6 +21,12 @@ tests/fixtures/render-fixture/
 # Remotion build output
 renderer/out/
 
+# Built distribution and demo encodes
+dist/
+docs/assets/*.mp4
+docs/assets/.build/
+.ruff_cache/
+
 # Local configuration and private source data.
 .env.*
 !.env.example

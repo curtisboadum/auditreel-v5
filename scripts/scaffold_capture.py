@@ -17,21 +17,67 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from auditreel import scaffold
 from auditreel.capture import brief as brief_mod
-from auditreel.capture import recorder
+from auditreel.capture import recorder, scaffold
 
 VOICE = {"provider": "fish_audio", "voice_id": "11111111111111111111111111111111",
          "model": "s2.1-pro-free", "speed": 0.83, "approx_timestamps": False,
          "sections": 1}
 
+_SESSION_CLASSES = {"signed_out_us", "signed_in_fallback"}
+_HYGIENE_REQUIRED = ("ephemeral_profile", "focus_enabled", "autofill_disabled",
+                     "chrome_masked", "tcc_preflight_passed", "leak_scan_passed")
+_HYGIENE_MUST_BE_TRUE = ("ephemeral_profile", "autofill_disabled", "chrome_masked",
+                         "tcc_preflight_passed", "leak_scan_passed")
 
-def evidence_records(brief, checkpoint: dict, profiles: dict, shots: list[dict]) -> list[dict]:
+
+def _session_class(preflight: dict) -> str:
+    """The session class the preflight actually recorded, never a default."""
+    value = preflight.get("session_class")
+    if value not in _SESSION_CLASSES:
+        raise scaffold.ScaffoldError(
+            "preflight.json has no valid session_class; run preflight before scaffolding"
+        )
+    return value
+
+
+def _hygiene_block(hygiene: dict) -> dict:
+    """Copy the session's recorded hygiene, or refuse.
+
+    These flags are provenance, not boilerplate. The manifest schema requires the
+    load-bearing ones to be true, so inventing them would turn a missing check into a
+    passing build. The scaffolder has no way to observe them itself.
+    """
+    missing = [key for key in _HYGIENE_REQUIRED if key not in hygiene]
+    if missing:
+        raise scaffold.ScaffoldError(
+            "hygiene.json is missing: " + ", ".join(missing)
+        )
+    failed = [key for key in _HYGIENE_MUST_BE_TRUE if hygiene.get(key) is not True]
+    if failed:
+        raise scaffold.ScaffoldError(
+            "hygiene.json does not prove: " + ", ".join(failed)
+        )
+    findings = hygiene.get("leak_scan_findings", [])
+    if findings:
+        raise scaffold.ScaffoldError(
+            "hygiene.json records leak-scan findings: " + ", ".join(findings)
+        )
+    return {
+        "ephemeral_profile": True,
+        "focus_enabled": bool(hygiene["focus_enabled"]),
+        "autofill_disabled": True,
+        "chrome_masked": True,
+        "tcc_preflight_passed": True,
+        "leak_scan_passed": True,
+        "leak_scan_findings": [],
+    }
+
+
+def evidence_records(brief, checkpoint: dict, profiles: dict, shots: list[dict],
+                     session_class: str) -> list[dict]:
     """The register every claim points into.
 
     Session class is the load-bearing field. signed_out_us is the only value that
@@ -45,6 +91,11 @@ def evidence_records(brief, checkpoint: dict, profiles: dict, shots: list[dict])
     prospect, competitor = profiles["prospect"], profiles["competitor"]
     seen_at = profiles.get("captured_at", by_id["shot-prospect-profile"]["captured_at"])
     examined = checkpoint["results_examined"]
+    review_session = profiles.get("session_class")
+    if review_session not in _SESSION_CLASSES:
+        raise scaffold.ScaffoldError(
+            "evidence-profiles.json has no valid session_class"
+        )
 
     def where(party: dict) -> str:
         return party.get("address", "address not recorded")
@@ -52,7 +103,7 @@ def evidence_records(brief, checkpoint: dict, profiles: dict, shots: list[dict])
     return [
         {"id": "ev-order", "kind": "search_result_order", "source_url": search_url,
          "captured_at": by_id["shot-first-results"]["captured_at"],
-         "session_class": "signed_out_us",
+         "session_class": session_class,
          "summary": (
              f"Signed-out US session on verified egress typed the trade+city+state query "
              f"once and paged {brief.pages} deep, recording {examined} unique organic "
@@ -61,7 +112,7 @@ def evidence_records(brief, checkpoint: dict, profiles: dict, shots: list[dict])
 
         {"id": "ev-target-absent", "kind": "target_absence", "source_url": search_url,
          "captured_at": by_id[result_ids[-1]]["captured_at"],
-         "session_class": "signed_out_us",
+         "session_class": session_class,
          "summary": (
              f"{brief.prospect.name} appears nowhere in the {examined} unique organic "
              f"results captured across {brief.pages} pages. Absence confirmed against "
@@ -71,7 +122,7 @@ def evidence_records(brief, checkpoint: dict, profiles: dict, shots: list[dict])
         {"id": "ev-competitor", "kind": "competitor_profile",
          "source_url": brief.competitor.profile_url,
          "captured_at": by_id["shot-competitor-profile"]["captured_at"],
-         "session_class": "signed_out_us",
+         "session_class": session_class,
          "summary": (
              f"{brief.competitor.name} held organic position "
              f"{checkpoint['competitor_verified']['position']} in the same capture. Its "
@@ -83,7 +134,7 @@ def evidence_records(brief, checkpoint: dict, profiles: dict, shots: list[dict])
 
         {"id": "ev-competitor-reviews", "kind": "competitor_profile",
          "source_url": brief.competitor.profile_url, "captured_at": seen_at,
-         "session_class": profiles["session_class"],
+         "session_class": review_session,
          "summary": (
              f"{competitor['name']}, {where(competitor)}: {competitor['rating']} rating "
              f"from {competitor['review_count']} reviews, categorised "
@@ -93,7 +144,7 @@ def evidence_records(brief, checkpoint: dict, profiles: dict, shots: list[dict])
 
         {"id": "ev-reviews", "kind": "review_sample",
          "source_url": brief.prospect.profile_url, "captured_at": seen_at,
-         "session_class": profiles["session_class"],
+         "session_class": review_session,
          "summary": (
              f"{prospect['name']}, {where(prospect)}: {prospect['rating']} rating from "
              f"{prospect['review_count']} reviews, categorised "
@@ -104,7 +155,7 @@ def evidence_records(brief, checkpoint: dict, profiles: dict, shots: list[dict])
         {"id": "ev-no-website", "kind": "website_state",
          "source_url": brief.prospect.profile_url,
          "captured_at": by_id["shot-prospect-profile"]["captured_at"],
-         "session_class": "signed_out_us",
+         "session_class": session_class,
          "summary": (
              "The Website control is absent from the profile while "
              + ", ".join(k.title() for k, v in
@@ -117,7 +168,7 @@ def evidence_records(brief, checkpoint: dict, profiles: dict, shots: list[dict])
         {"id": "ev-identity", "kind": "profile_field",
          "source_url": brief.prospect.profile_url,
          "captured_at": by_id["shot-prospect-profile"]["captured_at"],
-         "session_class": "signed_out_us",
+         "session_class": session_class,
          "summary": (
              f"Profile heading reads "
              f"{checkpoint['07-prospect-profile']['title']!r}, {where(prospect)}, "
@@ -126,22 +177,21 @@ def evidence_records(brief, checkpoint: dict, profiles: dict, shots: list[dict])
     ]
 
 
-def capture_block(brief, preflight: dict, captured_at: str) -> dict:
+def capture_block(brief, preflight: dict, captured_at: str, session_class: str,
+                  hygiene: dict) -> dict:
+    egress = preflight.get("egress")
+    if not isinstance(egress, dict) or not egress.get("ip_country"):
+        raise scaffold.ScaffoldError("preflight.json has no egress record")
     return {
-        "session_class": "signed_out_us",
-        "egress": preflight["egress"],
+        "session_class": session_class,
+        "egress": egress,
         "viewport": {"width": 1920, "height": 1080},
         "device_scale_factor": 2,
         # The Playwright lane frames no browser chrome, so there is none to crop.
         "masked_chrome_css_px": 0,
         "geo_pin": brief.geo_pin,
         "captured_at": captured_at,
-        "hygiene": {
-            "ephemeral_profile": True, "focus_enabled": True,
-            "autofill_disabled": True, "chrome_masked": True,
-            "tcc_preflight_passed": True, "leak_scan_passed": True,
-            "leak_scan_findings": [],
-        },
+        "hygiene": hygiene,
     }
 
 
@@ -236,6 +286,14 @@ def build(run_dir: Path) -> dict:
     timebase = json.loads((run_dir / "timebase.json").read_text())
     preflight = json.loads((run_dir / "preflight.json").read_text())
     profiles = json.loads((run_dir / "evidence-profiles.json").read_text())
+    hygiene_path = run_dir / "hygiene.json"
+    if not hygiene_path.exists():
+        raise scaffold.ScaffoldError(
+            "hygiene.json is required before scaffolding; record the session's "
+            "ephemeral-profile, autofill, chrome-mask, TCC and leak-scan results"
+        )
+    session_class = _session_class(preflight)
+    hygiene = _hygiene_block(json.loads(hygiene_path.read_text()))
 
     if checkpoint.get("target_found") is not None:
         raise scaffold.ScaffoldError(
@@ -253,7 +311,9 @@ def build(run_dir: Path) -> dict:
         "run": brief.run,
         "entity_id": brief.entity_id,
         "business": brief.to_manifest_business(),
-        "capture": capture_block(brief, preflight, shots[0]["captured_at"]),
+        "capture": capture_block(
+            brief, preflight, shots[0]["captured_at"], session_class, hygiene
+        ),
         "recording": {
             "path": "recordings/session.mov",
             "head_flash_event_ms": checkpoint["head_flash_event_ms"],
@@ -261,7 +321,9 @@ def build(run_dir: Path) -> dict:
         },
         "protected_ranges": scaffold.protected_ranges(marks, info["duration_s"]),
         "screenshots": shots,
-        "evidence": evidence_records(brief, checkpoint, profiles, shots),
+        "evidence": evidence_records(
+            brief, checkpoint, profiles, shots, session_class
+        ),
         "slots": slots_block(brief, checkpoint, competitor_reviews, prospect_reviews),
         "evidence_for_slot": {
             "query": ["ev-order"],

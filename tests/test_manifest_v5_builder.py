@@ -14,7 +14,6 @@ import pytest
 from auditreel.captions import WordTiming
 from auditreel.manifest_v5 import (
     ManifestBuildError,
-    Span,
     anchor_phrase,
     build_beats,
     build_captions,

@@ -11,8 +11,6 @@ from __future__ import annotations
 
 import statistics
 
-import pytest
-
 from auditreel.capture.performance import (
     KEY_MAX_MS,
     KEY_MIN_MS,

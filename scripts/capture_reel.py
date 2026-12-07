@@ -20,16 +20,19 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from auditreel import capture_browser, recorder
 from auditreel.capture import brief as brief_mod
+from auditreel.capture import browser as capture_browser
 from auditreel.capture import hygiene, performance, serp, session, timebase
+from auditreel.capture import window_recorder as recorder
 from auditreel.capture.session import (
-    ABSENCE_LOST, CAPTCHA, OK, SIGNED_IN, log, mark,
+    ABSENCE_LOST,
+    CAPTCHA,
+    OK,
+    SIGNED_IN,
+    log,
+    mark,
 )
 
 

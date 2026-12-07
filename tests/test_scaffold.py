@@ -11,12 +11,10 @@
 
 from __future__ import annotations
 
-import json
-
 import pytest
 
 from auditreel.capture.brief import Brief, Party
-from auditreel.scaffold import (
+from auditreel.capture.scaffold import (
     ScaffoldError,
     beat_sources,
     caption_positions,
@@ -26,6 +24,7 @@ from auditreel.scaffold import (
     raw_second,
     screenshots,
 )
+from scripts.scaffold_capture import _hygiene_block, _session_class, capture_block
 
 BRIEF = Brief(
     run="acme-v5", entity_id="abc123", trade="roofing contractors",
@@ -225,3 +224,52 @@ def test_the_searched_and_scrolled_span_is_protected():
     assert "search_to_absence" in labels
     span = next(r for r in ranges if r["label"] == "search_to_absence")
     assert span["raw_start"] < 3.0 and span["raw_end"] == 63.0
+
+
+# ------------------------------------------------- provenance, not boilerplate
+
+HYGIENE = {
+    "ephemeral_profile": True,
+    "focus_enabled": True,
+    "autofill_disabled": True,
+    "chrome_masked": True,
+    "tcc_preflight_passed": True,
+    "leak_scan_passed": True,
+    "leak_scan_findings": [],
+}
+
+PREFLIGHT = {
+    "session_class": "signed_in_fallback",
+    "egress": {
+        "ip_country": "US",
+        "region": "Florida",
+        "org": "AS1234 Example",
+        "verified_at": "2026-08-02T18:44:31+00:00",
+    },
+}
+
+
+def test_capture_block_copies_the_recorded_session_and_hygiene():
+    block = capture_block(
+        BRIEF, PREFLIGHT, "2026-08-02T18:26:57+00:00",
+        "signed_in_fallback", _hygiene_block(HYGIENE),
+    )
+    assert block["session_class"] == "signed_in_fallback"
+    assert block["egress"] == PREFLIGHT["egress"]
+    assert block["hygiene"]["focus_enabled"] is True
+
+
+def test_capture_block_refuses_a_missing_session_class():
+    with pytest.raises(ScaffoldError, match="session_class"):
+        _session_class({"egress": PREFLIGHT["egress"]})
+
+
+def test_hygiene_block_refuses_a_missing_flag():
+    with pytest.raises(ScaffoldError, match="missing"):
+        _hygiene_block({"ephemeral_profile": True})
+
+
+def test_hygiene_block_refuses_a_false_proof():
+    bad = {**HYGIENE, "autofill_disabled": False}
+    with pytest.raises(ScaffoldError, match="autofill_disabled"):
+        _hygiene_block(bad)

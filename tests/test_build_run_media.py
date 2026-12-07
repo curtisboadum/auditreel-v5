@@ -11,8 +11,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
 from auditreel.build_run import RunBuildError, build_media

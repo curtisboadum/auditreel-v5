@@ -8,7 +8,7 @@ import shutil
 
 import pytest
 
-from auditreel import recorder
+from auditreel.capture import window_recorder as recorder
 
 
 def test_frames_to_concat_uses_interframe_durations(tmp_path):
@@ -87,8 +87,8 @@ def test_assemble_clip_from_real_frames(tmp_path):
     out = tmp_path / "clip.mp4"
     recorder.assemble_clip(items, str(out), fps=30, width=640, height=360)
     assert out.exists()
-    from auditreel import compose
-    assert compose.ffprobe_duration(str(out)) > 0.1
+    from auditreel.finish.media import ffprobe_duration
+    assert ffprobe_duration(str(out)) > 0.1
 
 
 def _browser_available():

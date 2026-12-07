@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python tests and contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.x"
+          enable-cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: renderer/package-lock.json
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install Python and renderer dependencies
+        run: |
+          uv sync --locked
+          npm --prefix renderer ci --ignore-scripts
+      - name: Lint
+        run: uv run --locked ruff check src scripts tests
+      - name: Python tests
+        run: uv run --locked pytest -q
+      - name: Build the package
+        run: uv build
+      - name: Renderer fixture contract
+        run: |
+          uv run --locked python tests/fixtures/build_render_fixture.py
+          node renderer/scripts/validate-cli.ts tests/fixtures/render-fixture/video-manifest.json
+
+  renderer:
+    name: Renderer tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: renderer/package-lock.json
+      - name: Install renderer dependencies
+        run: npm --prefix renderer ci --ignore-scripts
+      - name: Renderer tests
+        run: cd renderer && node --test 'test/*.test.ts'

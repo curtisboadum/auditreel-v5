@@ -17,7 +17,6 @@ import pytest
 
 from auditreel.capture import recorder
 
-
 needs_osacompile = pytest.mark.skipif(
     shutil.which("osacompile") is None, reason="osacompile is macOS-only"
 )
